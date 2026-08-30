@@ -99,7 +99,7 @@ export class AoVItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
     const current = foundry.utils.getProperty(this.document, attr)
     const { img } = this.document.constructor.getDefaultArtwork?.(this.document.toObject()) ??
       {}
-    const fp = new foundry.applications.apps.FilePicker({
+    const fp = new foundry.applications..implementation({
       current,
       type: 'image',
       redirectToRoot: img ? [img] : [],

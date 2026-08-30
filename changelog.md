@@ -1,3 +1,6 @@
+## 14.6
+- Hopefully changing actor and item images will now give Hosted service users the usual options
+
 ## 14.5
 - Roll Table CID button should stop disappearing
 - Item drag and drop functionality moved to Base Item
