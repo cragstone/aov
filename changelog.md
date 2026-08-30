@@ -1,3 +1,6 @@
+## 14.7
+-Hotfix for a typo in base-item-sheet
+
 ## 14.6
 - Hopefully changing actor and item images will now give Hosted service users the usual options
 
