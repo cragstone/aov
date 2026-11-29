@@ -18,13 +18,14 @@
       </select>
     </div>
 
-    <div class="new-row bold" style="margin-bottom:5px;">{{localize 'TYPES.Item.weapon'}}</div>
-    <div class="">
-      <select class="gear-input selector option-2" data-adj=20 data-handle-change name="option2">
-        {{selectOptions selectOptions valueAttr="id" labelAttr="name"}}
-      </select>
-    </div>
-
+    {{#if (gt picks 1)}}
+      <div class="new-row bold" style="margin-bottom:5px;">{{localize 'TYPES.Item.weapon'}}</div>
+      <div class="">
+        <select class="gear-input selector option-2" data-adj=20 data-handle-change name="option2">
+          {{selectOptions selectOptions valueAttr="id" labelAttr="name"}}
+        </select>
+      </div>
+    {{/if}}
     </div>
   <br>
 

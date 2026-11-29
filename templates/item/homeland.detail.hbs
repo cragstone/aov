@@ -10,24 +10,45 @@
   </div>
   <br>
 
-  {{!-- Selected Skills --}}
-  <div class="bold">{{ localize "AOV.skillSelect"}}</div>
-  <div class="horizontalboxed {{#if isGM}} droppable {{/if}}" data-drag="true">
+  {{!-- Basek Skills --}}
+  <div class="bold">{{ localize "AOV.baseSkillAdj"}}</div>
+  <div class="horizontalboxed {{#if isGM}} droppable {{/if}}" data-collection="baseSkills" data-drag="true">
     <ol class="item-list">
-      {{#unless hasSkills}}
-        <div>{{localize 'AOV.dropHere' itemType=(localize "TYPES.Item.skill")}}</div>
-      {{/unless}}
-      {{#each skills as |item|}}
-        <li class="item flexrow" data-item-id="{{item.uuid}}" data-cid="{{item.cid}}">
-          <div class="item-name flexrow">
-            <div class="item-view font14" data-tooltip="{{item.cid}}">{{item.name}}</div>
-          </div>
-          <div class="item-controls">
+      {{#each baseSkills as |item|}}
+        <li class="base-skill-grid" data-item-id="{{item.uuid}}" data-cid="{{item.cid}}">
+          <div class="rollable" data-action="itemView" data-tooltip="{{item.cid}}">{{item.name}}</div>
+          <div class="centre" data-tooltip="{{localize 'PEN.baseSkillMod'}}" >{{#if (gt item.modifier 0)}}+{{/if}}{{item.modifier}}%</div>
+          <div class="">
             {{#if ../isGM}}
-              <a class="item-control item-delete" data-coll = "skills" data-tooltip="{{localize 'AOV.deleteDoc' type=(localize "TYPES.Item.skill")}}"><i class="fas fa-trash"></i></a>
+              <a class="" data-tooltip="{{localize 'AOV.deleteDoc' type=(localize "TYPES.Item.skill")}}"><i class="centre fas fa-trash" data-action="itemDelete"></i></a>
             {{/if}}
           </div>
         </li>
+      {{else}}
+        <div>{{localize 'AOV.dropHere' itemType=(localize "TYPES.Item.skill")}}</div>      
+      {{/each}}
+    </ol>
+  </div>
+  <br>
+
+
+  {{!-- Selected Skills --}}
+  <div class="bold">{{ localize "AOV.skillSelect"}}</div>
+  <div class="horizontalboxed {{#if isGM}} droppable {{/if}}" data-collection="skills" data-drag="true">
+    <ol class="item-list">
+      {{#each skills as |item|}}
+        <li class="item flexrow" data-item-id="{{item.uuid}}" data-cid="{{item.cid}}">
+          <div class="item-name flexrow">
+            <div class="rollable" data-action="itemView" data-tooltip="{{item.cid}}">{{item.name}}</div>
+          </div>
+          <div class="item-controls">
+            {{#if ../isGM}}
+              <a class="" data-action="itemDelete" data-tooltip="{{localize 'AOV.deleteDoc' type=(localize "TYPES.Item.skill")}}"><i class="fas fa-trash"></i></a>
+            {{/if}}
+          </div>
+        </li>
+      {{else}}
+        <div>{{localize 'AOV.dropHere' itemType=(localize "TYPES.Item.skill")}}</div>
       {{/each}}
     </ol>
   </div>
@@ -35,68 +56,43 @@
 
  {{!-- Selected Passions --}}
   <div class="bold">{{ localize "AOV.passions"}}</div>
-  <div class="horizontalboxed {{#if isGM}} droppable {{/if}} passions" data-drag="true">
+  <div class="horizontalboxed {{#if isGM}} droppable {{/if}} passions" data-collection="passions" data-drag="true">
     <ol class="item-list">
-      {{#unless hasPassions}}
-        <div>{{localize 'AOV.dropHere' itemType=(localize "TYPES.Item.passion")}}</div>
-      {{/unless}}
       {{#each passions as |item|}}
         <li class="item flexrow" data-item-id="{{item.uuid}}" data-cid="{{item.cid}}">
           <div class="item-name flexrow">
-            <div class="item-view font14" data-tooltip="{{item.cid}}">{{item.name}}</div>
+            <div class="rollable" data-action="itemView" data-tooltip="{{item.cid}}">{{item.name}}</div>
           </div>
           <div class="item-controls">
             {{#if ../isGM}}
-              <a class="item-control item-delete" data-coll = "passions" data-tooltip="{{localize 'AOV.deleteDoc' type=(localize "TYPES.Item.passion")}}"><i class="fas fa-trash"></i></a>
+              <a class="" data-action="itemDelete" data-tooltip="{{localize 'AOV.deleteDoc' type=(localize "TYPES.Item.passion")}}"><i class="fas fa-trash"></i></a>
             {{/if}}
           </div>
         </li>
+      {{else}}
+        <div>{{localize 'AOV.dropHere' itemType=(localize "TYPES.Item.passion")}}</div>
       {{/each}}
     </ol>
   </div>
   <br>
 
-  {{!-- Selected Equipment --}}
-  <div class="bold">{{ localize "AOV.gear"}}</div>
-  <div class="horizontalboxed {{#if isGM}} droppable {{/if}} equipment" data-drag="true">
+ {{!-- Selected Devotions --}}
+  <div class="bold">{{ localize "AOV.devotions"}}</div>
+  <div class="horizontalboxed {{#if isGM}} droppable {{/if}} devotions" data-collection="devotions" data-drag="true">
     <ol class="item-list">
-      {{#unless hasEquip}}
-        <div>{{localize 'AOV.dropHere' itemType=(localize "AOV.gear")}}</div>
-      {{/unless}}
-      {{#each equipment as |item|}}
+      {{#each devotions as |item|}}
         <li class="item flexrow" data-item-id="{{item.uuid}}" data-cid="{{item.cid}}">
           <div class="item-name flexrow">
-            <div class="item-view font14" data-tooltip="{{item.cid}}">{{item.name}}</div>
+            <div class="rollable" data-action="itemView" data-tooltip="{{item.cid}}">{{item.name}}</div>
           </div>
           <div class="item-controls">
             {{#if ../isGM}}
-              <a class="item-control item-delete" data-coll = "equipment" data-tooltip="{{localize 'AOV.deleteDoc' type=(localize "AOV.gear")}}"><i class="fas fa-trash"></i></a>
+              <a class="" data-action="itemDelete" data-tooltip="{{localize 'AOV.deleteDoc' type=(localize "TYPES.Item.devotion")}}"><i class="fas fa-trash"></i></a>
             {{/if}}
           </div>
         </li>
-      {{/each}}
-    </ol>
-  </div>
-  <br>
-
-  {{!-- History Tavles --}}
-  <div class="bold">{{ localize "AOV.familyHistory"}}</div>
-  <div class="horizontalboxed {{#if isGM}} droppable {{/if}} historyToday" data-drag="true">
-    <ol class="item-list">
-      {{#unless hasTables}}
-        <div>{{localize 'AOV.dropHere' itemType=(localize "AOV.historyTable")}}</div>
-      {{/unless}}
-      {{#each historyTables as |item|}}
-        <li class="item history-item" data-item-id="{{item.uuid}}" data-cid="{{item.cid}}">
-          <div class="item-name flexrow">
-            <div class="item-view font14" data-tooltip="{{item.cid}}">{{item.name}} ({{item.label}})</div>
-          </div>
-          <div class="item-controls">
-            {{#if ../isGM}}
-              <a class="item-control item-delete" data-coll = "historyToday" data-tooltip="{{localize 'AOV.deleteDoc' type=(localize "AOV.historyTable")}}"><i class="fas fa-trash"></i></a>
-            {{/if}}
-          </div>
-        </li>
+      {{else}}
+        <div>{{localize 'AOV.dropHere' itemType=(localize "TYPES.Item.devotion")}}</div>      
       {{/each}}
     </ol>
   </div>

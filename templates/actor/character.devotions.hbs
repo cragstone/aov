@@ -35,7 +35,41 @@
   <br>
 
   <ol class='gear-list'>
-    <li class='item gear-header {{#if singleColour}}primBackCol{{else}}secBackCol{{/if}} passion-grid'>
+    <li class='item gear-header {{#if singleColour}}primBackCol{{else}}secBackCol{{/if}} divine-grid'>
+      <div class='left new-row'>{{localize 'TYPES.Item.divine'}}</div>
+      <div class=''>{{localize 'AOV.description'}}</div>
+      <div class='centre' data-tooltip="{{localize 'AOV.active'}}">{{localize 'AOV.activeAbbr'}}</div>      
+      <div class='centre'></div>
+    </li>
+    {{#each divines as |item id|}}
+    <li class='item divine-grid' data-item-id='{{item._id}}' data-drag='true' data-document-class='Item'>
+      <div class="new-row gear-name left rollable {{#unless item.system.conditionMet}}strikethrough{{/unless}}" data-tooltip='{{localize "AOV.viewDoc" type=(localize "TYPES.Item.passion")}}'
+        data-action='viewDoc'>{{item.name}}</div>
+      <div class="gear-name truncated" style="max-height: 25px;" data-tooltip="{{item.system.enrichedDescription}}">{{{item.system.enrichedDescription}}}</div>
+      <div class='gear-name centre' data-action="itemToggle" data-property="active"><a>
+          {{#if item.system.active}}
+            <i class="fa-regular fa-square-check"></i>
+          {{else}}
+            <i class="fa-regular fa-square"></i>
+          {{/if}}
+        </a>
+      </div>      
+      {{#unless ../isLocked}}
+        <div class='gear-controls centre'>
+          <a class='item-delete centre' data-tooltip='{{localize "AOV.deleteDoc" type=(localize "TYPES.Item.divine")}}'
+            data-action="deleteDoc">
+            <i class='fas fa-trash'></i>
+          </a>
+        </div>
+      {{/unless}}
+    </li>
+    {{/each}}
+  </ol>
+
+  <br>
+
+  <ol class='gear-list'>
+    <li class='item gear-header {{#if singleColour}}primBackCol{{else}}terBackCol{{/if}} passion-grid'>
       <div class='left new-row'>{{localize 'TYPES.Item.passion'}}</div>
       <div class='centre' data-tooltip="{{localize 'AOV.xpAbbrHint'}}">{{localize 'AOV.xpAbbr'}}</div>
       <div class='centre' data-tooltip="{{localize 'AOV.total'}}">%</div>

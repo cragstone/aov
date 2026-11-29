@@ -116,7 +116,7 @@ export class AOVSelectLists {
   static async preLoadCategoriesCategories () {
     //Preload best Weapon Categories, Passions, Skills and Weapons - used in Character Creation
     return new Promise(async (resolve, reject) => {
-      resolve(await game.aov.cid.fromCIDRegexBest({ cidRegExp: new RegExp('^i\.(weaponcat|passion|skill|weapon|devotion)\.'), type: 'i', showLoading: false }))
+      resolve(await game.aov.cid.fromCIDRegexBest({ cidRegExp: new RegExp('^i\.(weaponcat|passion|skill|weapon|devotion|divine)\.'), type: 'i', showLoading: false }))
     })
   }
 
@@ -151,6 +151,24 @@ export class AOVSelectLists {
     }, {})
     return options
   }
+
+  //Devotions List
+  /**
+   *
+   */
+  static async getDevotionsList () {
+    const devotionsList = (await game.aov.categories).filter(d => d.type === 'devotion')
+    devotionsList.sort(function (a, b) {
+      return a.name.localeCompare(b.name)
+    })
+    let options = devotionsList.reduce((c, i) => {
+      c[i.flags?.aov?.cidFlag?.id] = i.name
+      return c
+    }, {})
+    options = Object.assign({'': game.i18n.localize('AOV.select')}, options)    
+    return options
+  }
+
 
   //Devotion Points
   /**
@@ -488,6 +506,38 @@ export class AOVSelectLists {
       )
     }
     return options
+  }
+
+  //Favoured Skill Groups
+  /**
+   *
+   */
+  static async favouredGroups () {
+    let options = {
+      'none': "",
+      'agi': game.i18n.localize('AOV.skillCat.agi'),
+      'com': game.i18n.localize('AOV.skillCat.com'),
+      'knw': game.i18n.localize('AOV.skillCat.knw'),
+      'man': game.i18n.localize('AOV.skillCat.man'),
+      'myt': game.i18n.localize('AOV.skillCat.myt'),
+      'per': game.i18n.localize('AOV.skillCat.per'),
+      'ste': game.i18n.localize('AOV.skillCat.ste'),
+      'mel':game.i18n.localize('AOV.skillCat.mel'),
+    }
+    return options
+  }
+
+  //Melee Weapon Skills List
+  /**
+   *
+   */
+  static async getMeleeSkills () {
+    const skillList = (await game.aov.categories)
+      .filter((itm) => itm.type === 'skill')
+      .filter((itm) => itm.system.category === 'cbt')
+      .filter((itm)=>itm.system.weaponType==='melee')
+      .map((itm)=> { return itm.flags?.aov?.cidFlag?.id})
+    return skillList
   }
 
 }

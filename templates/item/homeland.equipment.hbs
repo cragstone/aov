@@ -1,0 +1,58 @@
+<section class='item tab equipment draggable {{tab.cssClass}}' data-group='primary' data-tab='equipment'>
+  <br>
+  <div class="gear-detail-grid">
+    <div class="new-row bold" data-tooltip="{{localize 'AOV.farmHomeHint'}}">{{localize 'TYPES.Actor.farm'}}</div>
+    <div class="centre" {{#if canEdit}} data-action="itemToggle"{{/if}} data-property="farm">
+      <a class="icon16">
+        <i class="fa-regular {{#if system.farm}}fa-square-check{{else}}fa-square{{/if}}"></i>
+      </a>
+    </div>
+  </div>
+  <br>
+
+  {{!-- Selected Equipment --}}
+  <div class="bold">{{ localize "AOV.gear"}}</div>
+  <div class="horizontalboxed {{#if isGM}} droppable {{/if}} equipment" data-collection="equipment" data-drag="true">
+    <ol class="item-list">
+      {{#each equipment as |item|}}
+        <li class="item flexrow" data-item-id="{{item.uuid}}" data-cid="{{item.cid}}">
+          <div class="item-name flexrow">
+            <div class="rollable" data-action="itemView" data-tooltip="{{item.cid}}">{{item.name}}</div>
+          </div>
+          <div class="item-controls">
+            {{#if ../isGM}}
+              <a class="" data-action = "itemDelete" data-tooltip="{{localize 'AOV.deleteDoc' type=(localize "AOV.gear")}}"><i class="fas fa-trash"></i></a>
+            {{/if}}
+          </div>
+        </li>
+      {{else}}
+        <div>{{localize 'AOV.dropHere' itemType=(localize "AOV.gear")}}</div>
+      {{/each}}
+    </ol>
+  </div>
+  <br>
+  <div class="weaponNumber">
+    <div class="bold">{{ localize "AOV.weapons"}}</div>
+    <label class="bold">{{localize 'AOV.weaponNumber'}}</label>
+    <input class="weapon-input" name='system.numberWeapons' type='number' value='{{item.system.numberWeapons}}' {{#unless isGM}} disabled {{/unless}}/>
+  </div>
+  <div class="horizontalboxed {{#if isGM}} droppable {{/if}} weapons" data-collection="weapons" data-drag="true">
+    <ol class="item-list">
+      {{#each weapons as |item|}}
+        <li class="item flexrow" data-item-id="{{item.uuid}}" data-cid="{{item.cid}}">
+          <div class="item-name flexrow">
+            <div class="rollable" data-action="itemView" data-tooltip="{{item.cid}}">{{item.name}}</div>
+          </div>
+          <div class="item-controls">
+            {{#if ../isGM}}
+              <a class="" data-action = "itemDelete" data-tooltip="{{localize 'AOV.deleteDoc' type=(localize "TYPES.Item.weapon")}}"><i class="fas fa-trash"></i></a>
+            {{/if}}
+          </div>
+        </li>
+      {{else}}
+        <div>{{localize 'AOV.dropHere' itemType=(localize "TYPES.Item.weapon")}}</div>
+      {{/each}}
+    </ol>
+  </div>
+  <br>  
+</section>

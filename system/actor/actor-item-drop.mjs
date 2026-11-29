@@ -74,8 +74,8 @@ export class AOVActorItemDrop {
         continue
       }
 
-      //Check for duplicate passions, histories, hit-locations and devotions
-      if (['passion', 'devotion', 'hitloc', 'history'].includes(nItm.type)) {
+      //Check for duplicate powers, passions, histories, hit-locations and devotions
+      if (['npcpower', 'passion', 'devotion', 'hitloc', 'history','divine'].includes(nItm.type)) {
         let currentList = await actor.items.filter(i => i.flags.aov?.cidFlag?.id === nItmCidFlag)
         if (currentList.length > 0) {
           ui.notifications.warn(game.i18n.format('AOV.ErrorMsg.dupItem', { itemName: (nItm.name + '(' + nItmCidFlag + ')') }))
@@ -125,8 +125,9 @@ export class AOVActorItemDrop {
         }
       }
 
-      //If it's a devotion check to see if linked skill needs adding
+      //If it's a devotion check to see if linked skill or diving abilities need adding
       if (nItm.type === 'devotion') {
+        //Check for worship skill
         if (nItm.system.skills[0]) {
           let currentList = await actor.items.filter(i => i.flags.aov?.cidFlag?.id === nItm.system.skills[0].cid)
           if (currentList.length < 1) {
@@ -135,6 +136,16 @@ export class AOVActorItemDrop {
               let xItm = extraSkill[0].toObject()
               xItm.system.base = await this._AOVcalcBase(xItm, actor)
               newItemData.push(xItm)
+            }
+          }
+        }
+        //Check for divine abilities
+        let divines = (await game.aov.categories).filter((d)=>d.type === 'divine').filter((d)=>d.system.devotion === nItm.flags?.aov?.cidFlag?.id)
+        if (divines.length) {
+          for (let divine of divines) {
+            let currentList = await actor.items.find((i) => i.flags.aov?.cidFlag?.id === divine.flags?.aov?.cidFlag?.id)
+            if (!currentList) {
+              newItemData.push(divine.toObject())
             }
           }
         }
@@ -193,12 +204,16 @@ export class AOVActorItemDrop {
   //Activities from adding a Species
   /**
    *
-   * @param itm
-   * @param actor
+   * @param itm - the species item
+   * @param actor 
    */
   static async _dropSpecies (itm, actor) {
-    let changes = {}
+    let changes = {
+      'system.move.base': itm.system.movement,
+      'system.mythicCreature': itm.system.mythic
+    }
     let newHitLocs = []
+    let skillUpdate = []
     //Update dice formulae and min/max values
     for (let [key, ability] of Object.entries(itm.system.abilities)) {
       if (ability.formula != '') {
@@ -209,8 +224,7 @@ export class AOVActorItemDrop {
         })
       }
     }
-    await actor.update(changes)
-
+    
     //Now add any missing hit locations
     for (let hitLoc of itm.system.hitlocs) {
       let currentList = await actor.items.filter(i => i.flags.aov?.cidFlag?.id === hitLoc.cid)
@@ -220,7 +234,48 @@ export class AOVActorItemDrop {
         newHitLocs.push(tempLoc)
       }
     }
+
+    // Add species adjustments
+    for (let skill of itm.system.baseSkills) {
+      let currentSkill = await actor.items.find((itm)=>itm.flags?.aov?.cidFlag?.id === skill.cid)  
+      let adjust = Number(skill.modifier)
+      if (isNaN(adjust)) adjust = await this.skillParse(skill.modifier,actor)
+      //If skill exists on character
+      if (currentSkill) {
+        skillUpdate.push({_id: currentSkill.id, 'system.species': adjust})
+      } else {
+        let newSkill = (await game.aov.cid.fromCIDBest({ cid: skill.cid }))[0]
+        if (newSkill) {
+          let placeholder = foundry.utils.duplicate(newSkill)
+          placeholder.system.base = await this._AOVcalcBase(placeholder, actor)
+          placeholder.system.species = adjust
+          newHitLocs.push(placeholder)
+        }  
+      }  
+    }
+
+    // Add species powers
+    for (let power of itm.system.powers) {
+      let currentPower = await actor.items.find((itm)=>itm.flags?.aov?.cidFlag?.id === power.cid)  
+      let adjust = Number(power.modifier)
+      if (isNaN(adjust)) adjust = await this.skillParse(power.modifier,actor)
+      //If power exists on character
+      if (currentPower) {
+        skillUpdate.push({_id: currentPower.id, 'system.base': adjust, 'system.source': 'species'})
+      } else {
+        let newPower = (await game.aov.cid.fromCIDBest({ cid: power.cid }))[0]
+        if (newPower) {
+          let placeholder = foundry.utils.duplicate(newPower)
+          placeholder.system.base = adjust
+          placeholder.system.source = 'species'
+          newHitLocs.push(placeholder)
+        }  
+      }  
+    }
+
+    await Item.updateDocuments(skillUpdate, { parent: actor }) 
     await Item.createDocuments(newHitLocs, { parent: actor })
+    await actor.update(changes)
     return
   }
 
@@ -252,13 +307,24 @@ export class AOVActorItemDrop {
     if (!selectedSkill) {
       return false
     }
+    let selectedCIDList = selectedSkill.map((itm)=> {return itm.id})
 
-    //Loop through the selected skills and set the homeland score to 25
-    for (let nSkill of selectedSkill) {
-      let newSkill = (await game.aov.cid.fromCIDBest({ cid: nSkill.id }))[0]
+    //Loop through the selectable skills, set the homeland score to 25 if selected
+    for (let nSkill of selectOptions) {   
+    let newSkill = (await game.aov.cid.fromCIDBest({ cid: nSkill.id }))[0]
       if (newSkill) {
+        //If not selected and is a group skill or if not selected and specialised skill without specialism then skip
+        if(![...selectedCIDList].includes(nSkill.id) && (newSkill.system.category === 'zzz')) continue;
+        if(![...selectedCIDList].includes(nSkill.id) && newSkill.system.specSkill && (newSkill.system.specialisation === '' || newSkill.system.specialisation === game.i18n.localize('AOV.specify'))) continue;
+
         let placeholder = foundry.utils.duplicate(newSkill)
-        placeholder.system.home = nSkill.bonus
+        if([...selectedCIDList].includes(nSkill.id)) placeholder.system.home = 25
+
+        //Check if skill is on the bonus list and if so increase the homeland bonus  
+        let bonusSkill = await itm.system.baseSkills.find((itm)=>itm.cid === nSkill.id)
+        if (bonusSkill) {
+          placeholder.system.home+=bonusSkill.modifier
+        }
 
         //If a Weapon Group skill then make another dialog
         if (newSkill.system.category === 'zzz') {
@@ -276,7 +342,7 @@ export class AOVActorItemDrop {
             let tempSkill = (await game.aov.cid.fromCIDBest({ cid: wSkill.id }))[0]
             if (tempSkill) {
               let weaponSkill = foundry.utils.duplicate(tempSkill)
-              weaponSkill.system.home = nSkill.bonus
+              weaponSkill.system.home = 25
               skillList.push(weaponSkill)
             }
           }
@@ -286,19 +352,32 @@ export class AOVActorItemDrop {
       }
     }
 
+    //Loop through bonus skills and add to list if not already on
+    for (let nSkill of itm.system.baseSkills) {
+      let bonusSkill = await skillList.find((itm)=>itm.flags?.aov?.cidFlag?.id === nSkill.cid);
+      if (bonusSkill) continue;
+      let newSkill = (await game.aov.cid.fromCIDBest({ cid: nSkill.id }))[0];
+      if (!newSkill) continue;
+      let placeholder = foundry.utils.duplicate(newSkill);
+      placeholder.system.home = nSkill.modifier;
+      skillList.push(placeholder);
+    }
+
     //If an existing skill then push to updateItems otherwise calculate base score and push to addItems
     for (let nItm of skillList) {
-
       //If a specialism skill and specialism is blank
       if (nItm.system.specSkill && (nItm.system.specialisation === '' || nItm.system.specialisation === game.i18n.localize('AOV.specify'))) {
         nItm = await this._getSpecialism(nItm, actor)
       }
-
       //Check if skill exists on actor
       let actorItem = await (actor.items.filter(i => i.flags.aov?.cidFlag?.id === nItm.flags.aov?.cidFlag?.id))[0]
+      //If exists then only push to updates if Homeland bonus isn't zero
       if (actorItem) {
-        updateItems.push({ _id: actorItem._id, 'system.home': nItm.system.home })
+        if (nItm.system.home != 0) {
+          updateItems.push({ _id: actorItem._id, 'system.home': nItm.system.home })
+        }
       } else {
+        //If not an existing skill then add even if homeland bonus is zero
         nItm.system.base = await this._AOVcalcBase(nItm, actor)
         addItems.push(nItm)
       }
@@ -484,5 +563,24 @@ export class AOVActorItemDrop {
     await Item.createDocuments(newItems, { parent: actor })
     return true
   }
+
+  //Species Skill Formula in to adjustment value
+  static async skillParse(formula,actor) {
+    formula = String(formula ?? "0")
+      .toLowerCase()
+      .replace(/\s+/g, "");
+    let adjust = 0  
+    switch(formula) {
+      case "dex*-2":
+        adjust = actor.system.abilities.dex.total * -2
+        break;
+      case"dex":
+      case "dex*1":
+        adjust = actor.system.abilities.dex.total
+        break;  
+    }
+    return adjust;
+  }
+
 
 }

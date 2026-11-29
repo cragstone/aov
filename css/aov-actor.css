@@ -70,7 +70,6 @@
     display: grid;
     grid-template-columns: 80px auto 20px;
     grid-column-gap: 5px;
-    padding-bottom: 5px;
     padding-top: 5px;
   }
 
@@ -79,7 +78,6 @@
     display: grid;
     grid-template-columns: 70px auto 10px 50px auto 20px;
     grid-column-gap: 5px;
-    padding-bottom: 5px;
     padding-top: 5px;
   }
 
@@ -248,7 +246,7 @@
 }
 
 .aov input.npc-stat-display {
-  color: var(--aov-secondary-font-colour) !important;
+  color: var(--aov-secondary-font-colour) ;
   font-size: var(--aov-secondary-font-size);
   max-height: calc(var(--aov-primary-font-size) + 4px);
   text-align: center;
@@ -268,7 +266,7 @@
 }
 
 .aov input.npc-stat-input {
-  color: var(--aov-secondary-font-colour) !important;
+  color: var(--aov-secondary-font-colour) ;
   font-size: var(--aov-secondary-font-size);
   max-height: calc(var(--aov-primary-font-size) + 4px);
   text-align: center;
@@ -574,7 +572,7 @@
   border-top: 1px solid black;
   border-bottom: 1px solid black;
   margin-bottom: 5px;
-  background-color:var(--tertiary-icon-colour) !important;
+  background-color:var(--tertiary-icon-colour) ;
 }
 
 nav.aov.characterSmall.tabs [data-tab]{
@@ -780,3 +778,63 @@ nav.aov.characterSmall.tabs [data-tab]{
   margin: 0px;
 }
 
+.aov .runescript-grid {
+  display: grid;
+  grid-template-columns: 150px 30px 385px 30px;
+  grid-column-gap: 5px;
+  padding-left: 5px;
+}
+
+.aov .powers-grid {
+  display: grid;
+  grid-template-columns: 150px 30px 335px 50px;
+  grid-column-gap: 5px;
+  padding-left: 5px;
+}
+
+.aov .favoured {
+  text-decoration-line: underline;
+  color: var(--tertiary-icon-colour);
+}
+
+.aov .passion-grid {
+  display: grid;
+  grid-template-columns: auto 35px 50px 30px;
+  grid-column-gap: 5px;
+  padding-left: 5px;
+}
+
+.aov .divine-grid {
+  display: grid;
+  grid-template-columns: 150px auto 30px 30px;
+  grid-column-gap: 5px;
+  padding-left: 5px;
+  .gear-name p {
+    margin: 0px;
+  }
+}
+
+.aov .status-bar {
+  display: flex;
+  align-items: center;
+  height: 25px;
+}
+
+.aov .icon-img {
+  filter: var(--icon-img-filter, none);
+}
+
+.aov .status-effects-header {
+  list-style: none;
+  display: block;
+  column-count: 3;
+  column-fill: balanced;
+  padding: 0;
+  margin: 0;
+}
+
+.aov .status-effects-grid {
+  display: grid;
+  grid-template-columns: 170px 30px; 
+  grid-template-rows: 25px;
+}

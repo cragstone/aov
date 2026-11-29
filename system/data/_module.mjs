@@ -26,3 +26,4 @@ export { default as AOVNPCPowerModel } from '../item/data/item-npcpower-model.mj
 export { default as AOVSpeciesModel } from '../item/data/item-species-model.mjs'
 export { default as AOVHomelandModel } from '../item/data/item-homeland-model.mjs'
 export { default as AOVHistoryModel } from '../item/data/item-history-model.mjs'
+export { default as AOVDivineModel } from '../item/data/item-divine-model.mjs'

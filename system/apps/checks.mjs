@@ -14,6 +14,7 @@ export class RollType {
   static WEAPON = 'WP'
   static STATUS = 'ST'
   static REPUTATION = 'RP'
+  static POWER = "PO"
 }
 
 export class CardType {
@@ -145,6 +146,7 @@ export class AOVCheck {
         break
       case RollType.SKILL:
       case RollType.PASSION:
+      case RollType.POWER:
         tempItem = await particActor.items.get(config.skillId)
         config.label = tempItem.name
         if (tempItem.system.total) {
@@ -427,7 +429,8 @@ export class AOVCheck {
       }
     }
 
-    if (['4'].includes(String(config.successLevel))) {
+    //If Critical or in Beserker Status then damage is maxed.
+    if (['4'].includes(String(config.successLevel)) || particActor.statuses.has('berserk')) {
       let maxDamRoll = new Roll(config.rollFormula)
       await maxDamRoll.evaluateSync({ maximize: true })
       config.rollFormula = String(maxDamRoll.total)

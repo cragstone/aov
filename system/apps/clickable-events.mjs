@@ -29,7 +29,7 @@ export default class AOVClickableEvents extends foundry.data.regionBehaviors.Reg
     const typeIcons = {
       aovClickableEvents: 'fa-solid fa-computer-mouse'
     }
-    const types = ['aovClickableEvents']
+    const types = []
     for (const CCI of known) {
       const name = new CCI().constructor.name
       dataModels[name] = CCI

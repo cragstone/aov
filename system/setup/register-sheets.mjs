@@ -21,6 +21,7 @@ import { AoVNPCPowerSheet } from '../item/sheets/npcpower-sheet.mjs'
 import { AoVSpeciesSheet } from '../item/sheets/species-sheet.mjs'
 import { AoVHomelandSheet } from '../item/sheets/homeland-sheet.mjs'
 import { AoVHistorySheet } from '../item/sheets/history-sheet.mjs'
+import { AoVDivineSheet } from '../item/sheets/divine-sheet.mjs'
 
 export function registerSheets () {
 
@@ -131,4 +132,8 @@ export function registerSheets () {
     types: ['history'],
     makeDefault: true
   })
+  collections.Items.registerSheet('aov', AoVDivineSheet, {
+    types: ['divine'],
+    makeDefault: true
+  })  
 }

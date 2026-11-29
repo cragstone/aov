@@ -12,29 +12,58 @@
     <div class="new-row">&nbsp</div>
     <div class="new-row">&nbsp</div>
 
-    {{!-- Selected Skills --}}
-    <div class="bold new-row" style="padding-top: 16px;">{{ localize "AOV.worshipSkill"}}</div>
-    <div class="horizontalboxed {{#if isGM}} droppable {{/if}}" style="grid-column: 2/4;" data-drag="true">
+    {{!-- Favoured Group --}}
+    <div class="new-row bold">{{localize 'AOV.favouredGroup'}}</div>
+    <div class="" style="grid-column: 2/4;">
+      <select class="gear-input" data-handle-change name="system.favouredGroup" {{#unless isGM}}disabled{{/unless}}>
+        {{selectOptions favouredOptions selected=item.system.favouredGroup}}
+      </select>
+    </div>
+    <br>
+
+    {{!-- Favoured Skills --}}
+    <div class="bold new-row" style="padding-top: 16px;">{{ localize "AOV.favouredSkills"}}</div>
+    <div class="horizontalboxed {{#if isGM}} droppable {{/if}}" style="grid-column: 2/4;" data-collection="favoured" data-drag="true">
       <ol class="item-list">
-        {{#unless hasSkills}}
-          <div style="grid-column 2/4;">{{localize 'AOV.dropHere' itemType=(localize "TYPES.Item.skill")}}</div>
-        {{/unless}}
-        {{#each skills as |item|}}
+        {{#each favouredSkills as |item|}}
           <li class="item flexrow" data-item-id="{{item.uuid}}" data-cid="{{item.cid}}">
             <div class="item-name flexrow">
-              <div class="item-view font14" data-tooltip="{{item.cid}}">{{item.name}}</div>
+              <div class="rollable" data-action="itemView" data-tooltip="{{item.cid}}">{{item.name}}</div>
             </div>
             <div class="item-controls">
               {{#if ../isGM}}
-                <a class="item-control item-delete" data-tooltip="{{localize 'AOV.deleteDoc' type=(localize "TYPES.Item.skill")}}"><i class="fas fa-trash"></i></a>
+                <a class="" data-tooltip="{{localize 'AOV.deleteDoc' type=(localize "TYPES.Item.skill")}}"><i class="fas fa-trash" data-action="itemDelete"></i></a>
               {{/if}}
             </div>
           </li>
+        {{else}} 
+          <div style="grid-column 2/4;">{{localize 'AOV.dropHere' itemType=(localize "TYPES.Item.skill")}}</div> 
         {{/each}}
       </ol>
     </div>
     <br>
 
+    {{!-- Worship Skills --}}
+    <div class="bold new-row" style="padding-top: 16px;">{{ localize "AOV.worshipSkill"}}</div>
+    <div class="horizontalboxed {{#if isGM}} droppable {{/if}}" style="grid-column: 2/4;" data-collection="skills" data-drag="true">
+      <ol class="item-list">
+        {{#each skills as |item|}}
+          <li class="item flexrow" data-item-id="{{item.uuid}}" data-cid="{{item.cid}}">
+            <div class="item-name flexrow">
+              <div class="rollable" data-action="itemView" data-tooltip="{{item.cid}}">{{item.name}}</div>
+            </div>
+            <div class="item-controls">
+              {{#if ../isGM}}
+                <a class="" data-tooltip="{{localize 'AOV.deleteDoc' type=(localize "TYPES.Item.skill")}}"><i class="fas fa-trash" data-action="itemDelete"></i></a>
+              {{/if}}
+            </div>
+          </li>
+        {{else}} 
+          <div style="grid-column 2/4;">{{localize 'AOV.dropHere' itemType=(localize "TYPES.Item.skill")}}</div> 
+        {{/each}}
+      </ol>
+    </div>
+    <br>
 
     {{#if hasOwner}}
       <div class="new-row"></div>

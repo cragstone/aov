@@ -1,4 +1,5 @@
 import AOVActorBaseModel from './base-actor-model.mjs'
+import { AOVStatusEffects } from '../../apps/status-effects.mjs'
 
 export default class AOVCharacterModel extends AOVActorBaseModel {
 
@@ -32,7 +33,6 @@ export default class AOVCharacterModel extends AOVActorBaseModel {
     schema.family = new fields.BooleanField({ initial: false })  //Can you make Family rolls
     schema.quickstart = new fields.BooleanField({ initial: false })  //Is this a quickstart character sheet
     schema.social = new fields.StringField({ required: true, blank: true, initial:'freedman' })  //Social Rank
-
     return schema
   }
 
@@ -45,7 +45,7 @@ export default class AOVCharacterModel extends AOVActorBaseModel {
       // Handle ability label localization.
       this.abilities[key].label = game.i18n.localize(CONFIG.AOV.abilities[key]) ?? key
     }
-  }
+  }  
 
   /**
    *

@@ -1,6 +1,7 @@
 import { CID } from '../cid/cid.mjs'
 import { AOVSelectLists } from '../apps/select-lists.mjs'
 import { AOVActorItemDrop } from './actor-item-drop.mjs'
+import { AOVStatusEffects } from '../apps/status-effects.mjs'
 
 export class AOVActor extends Actor {
 
@@ -87,7 +88,7 @@ export class AOVActor extends Actor {
 
     for (let itm of actorData.items) {
       //Does the item have transferrable effects
-      if (['gear', 'armour', 'weapon', 'hitloc'].includes(itm.type)) {
+      if (['gear', 'armour', 'weapon', 'hitloc', 'species', 'npcpower'].includes(itm.type)) {
         if (itm.transferredEffects.length > 0) {
           itm.system.hasEffects = true
         } else {
@@ -97,7 +98,7 @@ export class AOVActor extends Actor {
 
       if (itm.type === 'skill') {
         //Calculate Total Chance
-        itm.system.total = (itm.system.base ?? 0) + (itm.system.xp ?? 0) + (itm.system.home ?? 0) + Number(itm.system.history ?? 0) + (itm.system.pers ?? 0) + (itm.system.dev ?? 0) + (itm.system.effects ?? 0)
+        itm.system.total = (itm.system.base ?? 0) + (itm.system.species ?? 0) + (itm.system.xp ?? 0) + (itm.system.home ?? 0) + Number(itm.system.history ?? 0) + (itm.system.pers ?? 0) + (itm.system.dev ?? 0) + (itm.system.effects ?? 0)
         itm.system.catBonus = actorData.system[itm.system.category] ?? 0
         itm.system.catLabel = game.i18n.localize('AOV.skillCat.' + itm.system.category)
         if (itm.system.total > 0) {
@@ -150,6 +151,8 @@ export class AOVActor extends Actor {
         if (itm.system.prepared) {
           systemData.lockedMP = systemData.lockedMP + seidurdetails.mpLocked
         }
+      } else if (itm.type === 'npcpower') {
+        itm.system.total = itm.system.base + itm.system.effects
       }
     }
     systemData.actualEnc = Math.floor(systemData.actualEnc)
@@ -164,7 +167,7 @@ export class AOVActor extends Actor {
     for (let itm of actorData.items) {
       //Go through Hit Locations and calc AP, Max HP, and current HP
       if (itm.type === 'hitloc') {
-        //Calc C(urrent) and M(ax) AP
+        //Calc Current and Max AP
         itm.system.map = 0 + actorData.system.apBonus + itm.system.apMod
         if (armourList.length>0){
           for (let aItm of armourList){
@@ -227,7 +230,7 @@ export class AOVActor extends Actor {
       }
     }
 
-    //Calculate ENC penalites
+    //Calculate ENC penalties
     this._eNCPenalty (actorData)
 
     //Check to see if Actor is in a visible party and if so re-render the party sheet, function is asynchronous but does not alter actorData
@@ -270,6 +273,8 @@ export class AOVActor extends Actor {
         }
       } else if (itm.type === 'passion'){
         itm.system.total = (itm.system.base ?? 0) + (itm.system.effects ?? 0)
+      } else if (itm.type === 'npcpower') {
+        itm.system.total = itm.system.base + itm.system.effects
       }
     }
 
@@ -328,7 +333,7 @@ export class AOVActor extends Actor {
    */
   _prepDerivedStats (actorData) {
     const systemData = actorData.system
-    systemData.hp.max = AOVActor._calcMaxHP(systemData)
+    systemData.hp.max = AOVActor._calcMaxHP(actorData)
     systemData.mp.max = AOVActor._calcMaxMP(systemData)
     systemData.mp.availMax = systemData.mp.max - (systemData.mp.locked ?? 0)
     systemData.dmgBonus = AOVActor._damMod(systemData)
@@ -397,7 +402,7 @@ export class AOVActor extends Actor {
   }
 
 
-  //Create a new actor - When creating an actor set basics including tokenlink, bars, displays sight
+  //Create a new actor - When creating an actor set basics including token link, bars, displays sight
   /**
    *
    * @param data
@@ -463,7 +468,7 @@ export class AOVActor extends Actor {
             'flags.aov.cidFlag.lang': game.i18n.lang,
             'flags.aov.cidFlag.priority': priority
           })
-          const html = $(actor.sheet.element).find('header.window-header .edit-cid-warning,header.window-header .edit-cid-exisiting')
+          const html = $(actor.sheet.element).find('header.window-header .edit-cid-warning,header.window-header .edit-cid-existing')
           if (html.length) {
             html.css({
               color: (tempID ? 'orange' : 'red')
@@ -521,22 +526,22 @@ export class AOVActor extends Actor {
   //Calculate Max Hit Points
   /**
    *
-   * @param systemData
+   * @param actorData
    */
-  static _calcMaxHP (systemData) {
-    let maxHP = systemData.abilities.con.total
-    let sizBonus = Math.floor((systemData.abilities.siz.total + systemData.sizSpecial - 1) / 4) - 2
-    let powBonus = Math.floor((systemData.abilities.pow.total - 1) / 4) - 2
+  static _calcMaxHP (actorData) {
+    let maxHP = actorData.system.abilities.con.total
+    let sizBonus = Math.floor((actorData.system.abilities.siz.total + actorData.system.sizSpecial - 1) / 4) - 2
+    let powBonus = Math.floor((actorData.system.abilities.pow.total - 1) / 4) - 2
     if (powBonus < 0) {
       powBonus++
     } else if (powBonus > 0) {
       powBonus--
     }
     maxHP = Math.max(maxHP + sizBonus + powBonus, 1)
-    if (systemData.beserkerStat) {
+    if (actorData.system.beserkerStat || actorData.statuses.has('berserk')) {
       maxHP = maxHP * 2
     }
-    maxHP = maxHP + systemData.hp.bonus + (systemData.hp.effects ?? 0)
+    maxHP = maxHP + actorData.system.hp.bonus + (actorData.system.hp.effects ?? 0)
     return maxHP
   }
 
@@ -909,7 +914,5 @@ export class AOVActor extends Actor {
       // Called before sheet is ready
     }
   }
-
-
 
 }

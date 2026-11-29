@@ -80,7 +80,8 @@ export class AoVActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       toggleEffect: this._toggleEffect,
       clearEffects: this._clearEffects,
       triggerEffects: this._triggerEffects,
-      rollHitLoc: this._rollHitLoc
+      rollHitLoc: this._rollHitLoc,
+      toggleStatus:this.#toggleStatus
     }
   }
 
@@ -98,7 +99,7 @@ export class AoVActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     const noId = (typeof sheetCID === 'undefined' || typeof sheetCID.id === 'undefined' || sheetCID.id === '')
     //add button
     const label = game.i18n.localize('AOV.CIDFlag.id')
-    const cidEditor = `<button type="button" class="header-control icon fa-solid fa-fingerprint ${noId ? 'edit-cid-warning' : 'edit-cid-exisiting'}"
+    const cidEditor = `<button type="button" class="header-control icon fa-solid fa-fingerprint ${noId ? 'edit-cid-warning' : 'edit-cid-existing'}"
         data-action="editCid" data-tooltip="${label}" aria-label="${label}"></button>`
     let el = this.window.close
     while (el.previousElementSibling.localName === 'button') {
@@ -139,7 +140,7 @@ export class AoVActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
 
   //------------ACTIONS-------------------
 
-  //Toggle Acvtive Effect
+  //Toggle Active Effect
   /**
    *
    * @param event
@@ -254,7 +255,7 @@ export class AoVActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
    */
   static async _myDetach (event, target) {
     if (this.actor.type === 'npc') {
-      if (!this.actor.systemnoteView) {
+      if (!this.actor.system.noteView) {
         await this.actor.update({ 'system.noteView' : true })
         this.render['notes']
       }
@@ -374,6 +375,21 @@ export class AoVActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     this.actor.update(checkProp)
   }
 
+  //Toggle statuses of the actor
+  /**
+   *
+   * @param event
+   * @param target
+   */
+  static async #toggleStatus (event, target) {
+    const { effectId } = target.closest("[data-effect-id]")?.dataset ?? {};
+    const { effectUuid } = target.closest("[data-effect-uuid]")?.dataset ?? {};  
+    if (this.actor.statuses.has(effectId)) {
+      this.removeStatus(effectId);
+    } else {
+      this.addStatus(effectId);
+    } 
+  }  
 
   //Toggle an item
   /**
@@ -381,20 +397,20 @@ export class AoVActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
    * @param event
    * @param target
    */
-  static _itemToggle (event, target) {
+  static async _itemToggle (event, target) {
     event.stopImmediatePropagation()
     let checkProp = {}
     const prop = target.dataset.property
     const itemId = target.closest('.item').dataset.itemId
     const item = this.actor.items.get(itemId)
-    if (['xpCheck', 'treated', 'prepared', 'depend', 'augment'].includes(prop)) {
+    if (['xpCheck', 'treated', 'prepared', 'depend', 'augment', 'active'].includes(prop)) {
       checkProp = { [`system.${prop}`]: !item.system[prop] }
     } else if (prop === 'equipStatus') {
       let newVal = item.system.equipStatus + 1
       if (newVal > 3) { newVal = 1 }
       checkProp = { 'system.equipStatus': newVal }
     } else { return }
-    item.update(checkProp)
+    await item.update(checkProp)
   }
 
   //Create an Embedded Document
@@ -433,7 +449,7 @@ export class AoVActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
         'flags.aov.cidFlag.lang': game.i18n.lang,
         'flags.aov.cidFlag.priority': 0
       })
-      const html = $(newItem.sheet.element).find('header.window-header .edit-cid-warning,header.window-header .edit-cid-exisiting')
+      const html = $(newItem.sheet.element).find('header.window-header .edit-cid-warning,header.window-header .edit-cid-existing')
       if (html.length) {
         html.css({
           color: (key ? 'orange' : 'red')
@@ -899,6 +915,31 @@ export class AoVActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
   static async _rollHitLoc (event, target) {
     await AOVDamage.rollHitLoc(this.document)
   }
+
+  //Add Status to Actor
+  async addStatus(statusId) {
+    // if we already have the status, nothing to do
+    if (this.actor.statuses.has(statusId)) return;
+    // just in case
+    const existing = this.actor.effects.getName(game.i18n.localize('AOV.'+statusId));
+    if (existing) {
+      await existing.update({'disabled': false})
+      return;
+    } 
+    // otherwise add the status effect
+    const effect = await ActiveEffect.implementation.fromStatusEffect(statusId);
+    let newAE = await ActiveEffect.implementation.create(effect, { parent: this.actor });
+    await newAE.update({'showIcon': 0})
+    return newAE
+  }
+
+  //Remove Status from Actor
+  removeStatus(statusId) {
+    const existing = this.actor.effects.getName(game.i18n.localize('AOV.'+statusId));
+    if (existing) return existing.delete();
+  }
+
+
 
   //-------------Drag and Drop--------------
 

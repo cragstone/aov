@@ -12,6 +12,7 @@ import { AoVCombat } from '../combat/combat.mjs'
 import { AoVCombatant } from '../combat/combatant.mjs'
 import { AOVPause } from '../apps/pause.mjs'
 import AOVClickableEvents from '../apps/clickable-events.mjs'
+import { AOVStatusEffects } from '../apps/status-effects.mjs'
 
 export default function Init () {
   //Add classes to global game object
@@ -48,6 +49,7 @@ export default function Init () {
   CONFIG.Combatant.documentClass = AoVCombatant
   CONFIG.ui.combat = AoVCombatTracker
   CONFIG.ui.pause = AOVPause
+  CONFIG.statusEffects = AOVStatusEffects.allStatusEffects;
 
 
   //Declare Data Models
@@ -74,6 +76,7 @@ export default function Init () {
   CONFIG.Item.dataModels.species = models.AOVSpeciesModel
   CONFIG.Item.dataModels.homeland = models.AOVHomelandModel
   CONFIG.Item.dataModels.history = models.AOVHistoryModel
+  CONFIG.Item.dataModels.divine = models.AOVDivineModel
 
   AOVClickableEvents.initSelf()
   CID.init()

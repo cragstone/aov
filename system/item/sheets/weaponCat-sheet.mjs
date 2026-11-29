@@ -1,13 +1,6 @@
 import { AoVItemSheet } from './base-item-sheet.mjs'
 
 export class AoVWeaponCatSheet extends AoVItemSheet {
-  /**
-   *
-   * @param options
-   */
-  constructor (options = {}) {
-    super(options)
-  }
 
   static DEFAULT_OPTIONS = {
     classes: ['weaponcat'],
@@ -35,13 +28,5 @@ export class AoVWeaponCatSheet extends AoVItemSheet {
     return context
   }
 
-
-
-
   //-----------------------ACTIONS-----------------------------------
-
-
-
-
-
 }

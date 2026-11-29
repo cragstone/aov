@@ -21,7 +21,12 @@ export class AOVCharCreate {
    */
   static async characName (actor, target) {
     let type = target.dataset.type
-    let nickNameTable = (await game.aov.cid.fromCIDBest({ cid: 'rt..nicknames' }))[0]
+    let homeland = await actor.items.get(actor.system.homeID)
+    const defaultNicknameTable = await this.getFirstTable('rt..nicknames');
+    const homelandTable = homeland?.system?.nameTables?.nicknames?.[0]?.cid
+        ? await this.getFirstTable(homeland.system.nameTables.nicknames[0].cid)
+        : null;
+    const nickNameTable = homelandTable ?? defaultNicknameTable;
     if (type === 'nickname') {
       if (!nickNameTable) {
         ui.notifications.warn(game.i18n.format('AOV.ErrorMsg.noTable', { tableCID: 'rt..nicknames' }))
@@ -36,7 +41,7 @@ export class AOVCharCreate {
           gender = actor.system.gender
         }
       }
-      const tableResults = await AOVCharCreate.rollName(gender)
+      const tableResults = await AOVCharCreate.rollName(gender, false, homeland)
       if (tableResults) {
         await actor.update({
           'name': tableResults.newName,
@@ -47,23 +52,38 @@ export class AOVCharCreate {
     return
   }
 
+  static async getFirstTable(cid) {
+      const result = await game.aov.cid.fromCIDBest({ cid });
+      return result?.[0] || null; // Return null if no table found
+  }
+
   //Roll Character Name
   /**
    *
    * @param gender
    * @param patrionic
+   * @param homeland item
    */
-  static async rollName (gender, patrionic) {
-    let maleTable = (await game.aov.cid.fromCIDBest({ cid: 'rt..male-names' }))[0]
-    let femaleTable = (await game.aov.cid.fromCIDBest({ cid: 'rt..female-names' }))[0]
+  static async rollName (gender, patrionic, homeland) {
+    const defaultMaleTable = await this.getFirstTable('rt..male-names');
+    const defaultFemaleTable = await this.getFirstTable('rt..female-names');
+    const homeMaleTable = homeland?.system?.nameTables?.male?.[0]?.cid
+        ? await this.getFirstTable(homeland.system.nameTables.male[0].cid)
+        : null;
+    const homeFemaleTable = homeland?.system?.nameTables?.female?.[0]?.cid
+        ? await this.getFirstTable(homeland.system.nameTables.female[0].cid)
+        : null;   
+    const maleTable = homeMaleTable ?? defaultMaleTable;             
+    const femaleTable = homeFemaleTable ?? defaultFemaleTable;    
     let table = ''
     let patrionicTable = ''
     let oneTable = false
     let askPatrionic = true
     let dlg = {}
-    //If provided a patrionic name don't ask for about it
+    //If provided a patrionic name don't ask for it
     if (patrionic) { askPatrionic = false }
-
+    //If homeland doesn't require patrionic then don't ask for it
+    if (homeland && !homeland?.system?.patrionic) { askPatrionic = false };
     //Check if we have male and female tables
     if (!maleTable && !femaleTable) {
       ui.notifications.warn(game.i18n.format('AOV.ErrorMsg.noTable', { tableCID: 'rt..male-names and rt.female-names' }))
@@ -124,45 +144,45 @@ export class AOVCharCreate {
         }
         break
     }
-
-
-
+  
     const tableResults = await COCard.tableDiceRoll(table)
-    let nameMean = (tableResults.results[0].description).replace(/(<([^>]+)>)/ig, '')
+    let nameMean = (tableResults.results[0].description).replace(/(<([^>]+)>)/ig, '') ?? ""
     let newName = tableResults.results[0].name
-    if (!patrionic) {
+    if (!patrionic  && patrionicTable) {
       const patrionicResult = await COCard.tableDiceRoll(patrionicTable)
       patrionic = patrionicResult.results[0].name
     }
 
+    //Only add a patrionic name if the homeland item suggests required
+    if (homeland?.system?.patrionic) {
+      let lastChar = patrionic.slice(-1)
+      let lastTwoChar = patrionic.slice(-2)
+      if (lastChar === 'i') {
+        patrionic = patrionic.slice(0, patrionic.length - 1) + 'a'
+      } else if (lastChar === 'a') {
+        patrionic = patrionic.slice(0, patrionic.length - 1) + 'u'
+      } else if (lastTwoChar === 'nn') {
+        patrionic = patrionic.slice(0, patrionic.length - 2) + 'ns'
+      } else if (lastTwoChar === 'll') {
+        patrionic = patrionic.slice(0, patrionic.length - 2) + 'ls'
+      } else if (lastTwoChar === 'ur') {
+        patrionic = patrionic.slice(0, patrionic.length - 2) + 's'
+      } else if (lastTwoChar === 'ir') {
+        patrionic = patrionic.slice(0, patrionic.length - 2) + 'is'
+      }
 
-    let lastChar = patrionic.slice(-1)
-    let lastTwoChar = patrionic.slice(-2)
-    if (lastChar === 'i') {
-      patrionic = patrionic.slice(0, patrionic.length - 1) + 'a'
-    } else if (lastChar === 'a') {
-      patrionic = patrionic.slice(0, patrionic.length - 1) + 'u'
-    } else if (lastTwoChar === 'nn') {
-      patrionic = patrionic.slice(0, patrionic.length - 2) + 'ns'
-    } else if (lastTwoChar === 'll') {
-      patrionic = patrionic.slice(0, patrionic.length - 2) + 'ls'
-    } else if (lastTwoChar === 'ur') {
-      patrionic = patrionic.slice(0, patrionic.length - 2) + 's'
-    } else if (lastTwoChar === 'ir') {
-      patrionic = patrionic.slice(0, patrionic.length - 2) + 'is'
+      if (gender === 'male') {
+        patrionic = patrionic + 'son'
+      } else if (gender === 'female') {
+        patrionic = patrionic + 'dóttir'
+      } else if (dlg.suffix === 'son') {
+        patrionic = patrionic + 'son'
+      } else {
+        patrionic = patrionic + 'dóttir'
+      }
+
+      newName = newName + ' ' + patrionic
     }
-
-    if (gender === 'male') {
-      patrionic = patrionic + 'son'
-    } else if (gender === 'female') {
-      patrionic = patrionic + 'dóttir'
-    } else if (dlg.suffix === 'son') {
-      patrionic = patrionic + 'son'
-    } else {
-      patrionic = patrionic + 'dóttir'
-    }
-
-    newName = newName + ' ' + patrionic
 
     let results = ({ newName: newName, nameMean: nameMean })
     return results
@@ -176,10 +196,15 @@ export class AOVCharCreate {
    * @param actor
    */
   static async resetSpecies (target, actor) {
-    let species = await actor.items.filter(i => i.type === 'species')
-    if (species.length < 1) { return }
-    await species[0].delete()
-    let changes = {}
+    let species = await actor.items.filter(i => i.type === 'species').map((itm)=>{ return itm.id})
+    let hitLoc = await actor.items.filter((itm)=>itm.type==='hitloc').map((itm)=>{ return itm.id})
+    let speciesSkill = await actor.items.filter((itm)=>itm.type==='skill').filter((itm)=>itm.system.species != 0).map((itm)=> { return {_id:itm.id , 'system.species':0}})
+    let powers = await actor.items.filter((itm)=>itm.type==='npcpower').filter((itm)=>itm.system.source === 'species').map((itm)=>{ return itm.id})
+    let remove = [...species, ...hitLoc, ...powers]
+    let changes = {
+      'system.move.base': 10,
+      'system.mythicCreature': false
+    }
     for (let [key, ability] of Object.entries(actor.system.abilities)) {
       let formula = '3D6'
       let min = 3
@@ -195,6 +220,8 @@ export class AOVCharCreate {
       })
     }
     await actor.update(changes)
+    await Item.deleteDocuments(remove, { parent: actor })
+    await Item.updateDocuments(speciesSkill, {parent: actor})
   }
 
   //Reset Homeland
@@ -437,11 +464,31 @@ export class AOVCharCreate {
    */
   static async devotions (actor) {
     //Prepare List of Devotions
+    let homeland = await actor.items.get(actor.system.homeID)
+    if (!homeland) {
+      ui.notifications.warn(game.i18n.localize('AOV.ErrorMsg.noHomeland'))
+      return
+    }
+    let restrictions = (homeland?.system?.devotions).map((itm)=> {return itm.cid})
     let devotionList = await AOVSelectLists.preLoadCategoriesCategories()
-    devotionList = devotionList.filter(itm => itm.type === 'devotion').map(itm => { return { id: itm._id, name: itm.name+'('+itm.system.ideals+')', score: 0, cid: itm.flags.aov?.cidFlag?.id, skillCid: itm.system.skills[0].cid } })
+    devotionList = devotionList.filter((itm) => itm.type === 'devotion')
+      .filter((itm)=>restrictions.includes(itm?.flags?.aov?.cidFlag?.id))
+      .map(itm => { return { 
+        id: itm._id, 
+        name: itm.name+'('+itm.system.ideals+')', 
+        score: 0, 
+        cid: itm.flags.aov?.cidFlag?.id, 
+        skillCid: itm.system.skills[0].cid 
+      }
+    });
     devotionList = devotionList.sort(function (a, b) { return a.name.localeCompare(b.name) })
-    devotionList.unshift({ id: 'xxx', name: game.i18n.format('AOV.selectItem', { type: game.i18n.localize('TYPES.Item.devotion') }), score: 0 })
+    const listLength = devotionList.length 
+    if (listLength === 0) {
+      ui.notifications.warn(game.i18n.localize('AOV.ErrorMsg.noDevotions'))
+      return
+    }
 
+    devotionList.unshift({ id: 'xxx', name: game.i18n.format('AOV.selectItem', { type: game.i18n.localize('TYPES.Item.devotion') }), score: 0 })
     let devotionsChosen = await DevotionSelectDialog.create(devotionList)
 
     if (devotionsChosen) {
@@ -450,7 +497,7 @@ export class AOVCharCreate {
       let updateDevs = []
       let resetSkills = []
 
-      for (let counter = 1; counter <= 3; counter++) {
+      for (let counter = 1; counter <= Math.min(3,listLength); counter++) {
         let devID = devotionsChosen['option' + counter].value
         let devScore = devotionsChosen['option' + counter].dataset.adj
 
@@ -481,6 +528,17 @@ export class AOVCharCreate {
             newItems.push(xItm)
           }
         }
+
+        //Add any relevant Divine Abilities
+        let divines = (await game.aov.categories).filter((d)=>d.type === 'divine').filter((d)=>d.system.devotion === devotion.cid)
+        if (divines.length) {
+          for (let divine of divines) {
+            let currentList = await actor.items.find((i) => i.flags.aov?.cidFlag?.id === divine.flags?.aov?.cidFlag?.id)
+            if (!currentList) {
+              newItems.push(divine.toObject())
+            }
+          }
+        }        
       }
 
       //Reset any skill devotion score to zero
@@ -528,7 +586,7 @@ export class AOVCharCreate {
     //Adjust Age for an older/younger character
     let ageAdj = Math.max(actor.system.age - 22, 0)
     let family = []
-
+    let homeland = await actor.items.get(actor.system.homeID)
     //Define template for a new family member
     const docCls = getDocumentClass('Item')
     const docData = {
@@ -575,9 +633,7 @@ export class AOVCharCreate {
           gender = game.i18n.localize('AOV.' + gender)
           genderLabel = gender
         }
-
-        docData.name = (await (AOVCharCreate.rollName(gender))).newName
-
+        docData.name = (await (AOVCharCreate.rollName(gender, false, homeland))).newName
         const newItem = await docCls.create(docData, { parent: actor })
         let key = await game.aov.cid.guessId(newItem)
         await newItem.update({
@@ -618,8 +674,9 @@ export class AOVCharCreate {
         }
         currAge = currAge + ageAdj
         let born = game.settings.get('aov', 'gameYear') - currAge
-        let patrionic = ((actor.name).split(' ')[0]).trim()
-        docData.name = (await (AOVCharCreate.rollName(gender, patrionic))).newName
+        let patrionic = ((actor.name).split(' ')[0]).trim() ?? false
+        if (homeland && !homeland.system.patrionic) patrionic = false;
+        docData.name = (await (AOVCharCreate.rollName(gender, patrionic, homeland))).newName
         const newItem = await docCls.create(docData, { parent: actor })
         let key = await game.aov.cid.guessId(newItem)
         await newItem.update({
@@ -661,6 +718,11 @@ export class AOVCharCreate {
    */
   static async farm (actor) {
     let owners = actor.ownership
+    let homeland = await actor.items.get(actor.system.homeID)
+    if (homeland && !homeland?.system?.farm) {
+      ui.notifications.warn(game.i18n.localize('AOV.noFarmHomeland'))
+      return
+    }
 
     //Check Table and roll on it
     let table = (await game.aov.cid.fromCIDBest({ cid: 'rt..farm-activity' }))[0]
@@ -770,12 +832,32 @@ export class AOVCharCreate {
    * @param actor
    */
   static async selectWeapons (actor) {
+    let homeland = await actor.items.get(actor.system.homeID)
+    if (!homeland) {
+      ui.notifications.warn(game.i18n.localize('AOV.ErrorMsg.noHomeland'))
+      return
+    }    
+    let restrictions = (homeland?.system?.weapons).map((itm)=> {return itm.cid})    
     let currentWpns = await actor.items.filter(itm => itm.system.source === 'weapons').map(itm => { return (itm.id) })
     let weaponList = await AOVSelectLists.preLoadCategoriesCategories()
-    weaponList = weaponList.filter(itm => itm.type === 'weapon').filter(itm => itm.system.weaponType != 'naturalWpn').filter(itm => itm.system.common).map(itm => { return { id: itm._id, name: itm.name, cid: itm.flags.aov?.cidFlag?.id, skillCid: itm.system.skillCID, score: 0 } })
+    weaponList = weaponList.filter(itm => itm.type === 'weapon')
+      .filter((itm)=>restrictions.includes(itm?.flags?.aov?.cidFlag?.id))
+      .map(itm => { return { 
+        id: itm._id, 
+        name: itm.name, 
+        cid: itm.flags.aov?.cidFlag?.id, 
+        skillCid: itm.system.skillCID, 
+        score: 0 
+      }
+    })
+    const listLength = weaponList.length 
+    if (listLength === 0) {
+      ui.notifications.warn(game.i18n.localize('AOV.ErrorMsg.noWeapons'))
+      return
+    }
     weaponList = weaponList.sort(function (a, b) {return a.name.localeCompare(b.name)})
     weaponList.unshift({ id: 'xxx', name: game.i18n.format('AOV.selectItem', { type: game.i18n.localize('TYPES.Item.weapon') }), score: 0 })
-    let weaponsChosen = await WeaponSelectDialog.create(weaponList)
+    let weaponsChosen = await WeaponSelectDialog.create(weaponList, homeland.system.numberWeapons)
 
     if (weaponsChosen) {
       let updateItems = []
@@ -783,7 +865,7 @@ export class AOVCharCreate {
       let updateDevs = []
       let resetSkills = []
 
-      for (let counter = 1; counter <= 2; counter++) {
+      for (let counter = 1; counter <= homeland.system.numberWeapons ; counter++) {
         let weaponID = weaponsChosen['option' + counter].value
 
         //Get weapon
@@ -811,7 +893,7 @@ export class AOVCharCreate {
         }
       }
       await Item.createDocuments(newItems, { parent: actor })
-      //Delete any pre-existing children and spouses
+      //Delete any pre-existing weapons
       await Item.deleteDocuments(currentWpns, { parent: actor })
       ui.notifications.warn(game.i18n.localize('AOV.weaponsSelected'))
     }
@@ -890,6 +972,11 @@ export class AOVCharCreate {
       return 0
     })
 
+    if (collection.length === 0) {
+      ui.notifications.warn(game.i18n.localize("AOV.noHomelandHistory"));
+      return
+    }
+
     let results = []
     for (let history of collection) {
       let target = history.historyType
@@ -909,51 +996,20 @@ export class AOVCharCreate {
 
       const tableResults = await COCard.tableDiceRoll(table)
       let mainRoll = tableResults.roll.total
-      let historyResult = await tableResults.results.filter(i => i.type === 'document')[0]
-      if (!historyResult) {
-        ui.notifications.warn(game.i18n.format('AOV.ErrorMsg.invalidStructure', { tableCID: history.cid }))
-        continue
-      }
-      let historyDoc = await fromUuid(historyResult.documentUuid)
-      let added = await AOVActorItemDrop._dropHistory(historyDoc, actor)
-      if (added) {
-        let xItm = historyDoc.toObject()
-        xItm.system.source = 'history'
-        newItems.push(xItm)
-        results.push({ itemName: xItm.name, rollVal: mainRoll, year: xItm.system.year })
-        //If result means ancestor died update the character
-        if (historyDoc.system.dies) {
-          if (target === 'grandparent' && !actor.system.grandparents) {
-            await actor.update({ 'system.grandparents': true })
-          } else if (target === 'parent' && !actor.system.parents) {
-            await actor.update({ 'system.parents': true })
-          }
-        }
-      }
-
-      //Check for follow on roll-tables
-      for (let followUp of historyDoc.system.historyToday) {
-        table = (await game.aov.cid.fromCIDBest({ cid: followUp.cid }))[0]
-        if (!table) {
-          ui.notifications.warn(game.i18n.format('AOV.ErrorMsg.noTable', { tableCID: followUp.cid }))
-          continue
-        }
-        const tableResults = await COCard.tableDiceRoll(table)
-        let secRoll = tableResults.roll.total
-        historyResult = await tableResults.results.filter(i => i.type === 'document')[0]
+      for (let historyResult of tableResults.results) {
         if (!historyResult) {
-          ui.notifications.warn(game.i18n.format('AOV.ErrorMsg.invalidStructure', { tableCID: followUp.cid }))
+          ui.notifications.warn(game.i18n.format('AOV.ErrorMsg.invalidStructure', { tableCID: history.cid }))
           continue
-        }
-        let sechistoryDoc = await fromUuid(historyResult.documentUuid)
-        added = await AOVActorItemDrop._dropHistory(sechistoryDoc, actor)
+        }       
+        let historyDoc = await fromUuid(historyResult.documentUuid)
+        let added = await AOVActorItemDrop._dropHistory(historyDoc, actor)
         if (added) {
-          let xItm = sechistoryDoc.toObject()
+          let xItm = historyDoc.toObject()
           xItm.system.source = 'history'
           newItems.push(xItm)
-          results.push({ itemName: xItm.name, rollVal: secRoll, year: xItm.system.year })
+          results.push({ itemName: xItm.name, rollVal: mainRoll, year: xItm.system.year })
           //If result means ancestor died update the character
-          if (sechistoryDoc.system.dies) {
+          if (historyDoc.system.dies) {
             if (target === 'grandparent' && !actor.system.grandparents) {
               await actor.update({ 'system.grandparents': true })
             } else if (target === 'parent' && !actor.system.parents) {
@@ -961,9 +1017,11 @@ export class AOVCharCreate {
             }
           }
         }
-      }
+      }  
     }
-    await Item.createDocuments(newItems, { parent: actor })
+    if (newItems.length > 0) {
+      await Item.createDocuments(newItems, { parent: actor })
+    }  
 
     //Create Chat Message
     let msgData = {

@@ -110,6 +110,8 @@
       {{/if}}
       {{#if hasOwner}}
         {{#if isChar}}
+          <div class="new-row bold">{{localize 'TYPES.Item.species'}}</div>
+          <div class="centre"><input class="gear-input centre" name='system.species' type='number' value='{{item.system.species}}'/></div>
           <div class="new-row bold">{{localize 'TYPES.Item.homeland'}}</div>
           <div class="centre"><input class="gear-input centre" name='system.home' type='number' value='{{item.system.home}}'/></div>
           <div class="new-row bold">{{localize 'TYPES.Item.history'}}</div>
@@ -164,22 +166,21 @@
     {{#if (eq item.system.category 'zzz')}}
       {{!-- Selected Skills --}}
       <div class="bold">{{ localize "AOV.skillOptions"}}</div>
-      <div class="horizontalboxed {{#if isGM}} droppable {{/if}}" data-drag="true">
+      <div class="horizontalboxed {{#if isGM}} droppable {{/if}}" data-collection="skills" data-drag="true">
         <ol class="item-list">
-          {{#unless hasSkills}}
-            <div>{{localize 'AOV.dropHere' itemType=(localize "TYPES.Item.skill")}}</div>
-          {{/unless}}
           {{#each skills as |item|}}
             <li class="item flexrow" data-item-id="{{item.uuid}}" data-cid="{{item.cid}}">
               <div class="item-name flexrow">
-                <div class="item-view font14" data-tooltip="{{item.cid}}">{{item.name}}</div>
+                <div class="rollable" data-action="itemView" data-tooltip="{{item.cid}}">{{item.name}}</div>
               </div>
               <div class="item-controls">
                 {{#if ../isGM}}
-                  <a class="item-control item-delete" data-tooltip="{{localize 'AOV.deleteDoc' type=(localize "TYPES.Item.skill")}}"><i class="fas fa-trash"></i></a>
+                  <a class="" data-tooltip="{{localize 'AOV.deleteDoc' type=(localize "TYPES.Item.skill")}}"><i class="fas fa-trash" data-action="itemDelete"></i></a>
                 {{/if}}
               </div>
             </li>
+          {{else}}
+            <div>{{localize 'AOV.dropHere' itemType=(localize "TYPES.Item.skill")}}</div>            
           {{/each}}
         </ol>
       </div>

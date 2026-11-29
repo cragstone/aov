@@ -3,21 +3,14 @@ import { AOVUtilities } from '../../apps/utilities.mjs'
 import { AOVCharCreate } from '../../actor/charCreate.mjs'
 
 export class AoVHomelandSheet extends AoVItemSheet {
-  /**
-   *
-   * @param options
-   */
-  constructor (options = {}) {
-    super(options)
-    this.#dragDrop = this.#createDragDropHandlers()
-  }
 
   static DEFAULT_OPTIONS = {
     classes: ['homeland'],
-    dragDrop: [{ dragSelector: '[data-drag]', dropSelector: '.droppable' }],
     position: {
       height: 635
-    }
+    },
+    actions: {   
+    },  
   }
 
   static PARTS = {
@@ -28,8 +21,20 @@ export class AoVHomelandSheet extends AoVItemSheet {
       template: 'systems/aov/templates/item/homeland.detail.hbs',
       scrollable: ['']
     },
+    equipment: {
+      template: 'systems/aov/templates/item/homeland.equipment.hbs',
+      scrollable: ['']
+    },    
+    history: {
+      template: 'systems/aov/templates/item/homeland.history.hbs',
+      scrollable: ['']
+    }, 
+    names: {
+      template: 'systems/aov/templates/item/homeland.names.hbs',
+      scrollable: ['']
+    },        
     description: { template: 'systems/aov/templates/item/item.description.hbs' },
-    gmTab: { template: 'systems/aov/templates/item/item.gmtab.hbs' }
+    gmTab: { template: 'systems/aov/templates/item/item.gmTab.hbs' }
   }
 
   /**
@@ -38,11 +43,15 @@ export class AoVHomelandSheet extends AoVItemSheet {
    */
   async _prepareContext (options) {
     let context = await super._prepareContext(options)
-    context.tabs = this._getTabs(options.parts)
+    
+    // Prepare tabs
+    if (!this.tabGroups.primary) this.tabGroups.primary = "details";
+    let parts = ['details', 'names', 'equipment', 'history', 'description'];
+    if (game.user.isGM) parts.push("gmTab");
+    context.tabs = this._initTabs("primary", parts);
+
     const skills = []
-    context.hasSkills = false
     for (let skill of context.system.skills) {
-      context.hasSkills = true
       let tempLoc = (await game.aov.cid.fromCIDBest({ cid: skill.cid }))[0]
       if (tempLoc) {
         skills.push({ uuid: skill.uuid, cid: skill.cid, name: tempLoc.name })
@@ -52,9 +61,7 @@ export class AoVHomelandSheet extends AoVItemSheet {
     }
 
     const passions = []
-    context.hasPassions = false
     for (let passion of context.system.passions) {
-      context.hasPassions = true
       let tempLoc = (await game.aov.cid.fromCIDBest({ cid: passion.cid }))[0]
       if (tempLoc) {
         passions.push({ uuid: passion.uuid, cid: passion.cid, name: tempLoc.name })
@@ -64,9 +71,7 @@ export class AoVHomelandSheet extends AoVItemSheet {
     }
 
     const equipment = []
-    context.hasEquip = false
     for (let equip of context.system.equipment) {
-      context.hasEquip = true
       let tempLoc = (await game.aov.cid.fromCIDBest({ cid: equip.cid }))[0]
       if (tempLoc) {
         equipment.push({ uuid: equip.uuid, cid: equip.cid, name: tempLoc.name })
@@ -75,15 +80,33 @@ export class AoVHomelandSheet extends AoVItemSheet {
       }
     }
 
+    const weapons = []
+    for (let weapon of context.system.weapons) {
+      let tempLoc = (await game.aov.cid.fromCIDBest({ cid: weapon.cid }))[0]
+      if (tempLoc) {
+        weapons.push({ uuid: weapon.uuid, cid: weapon.cid, name: tempLoc.name })
+      } else {
+        weapons.push({ uuid: weapon.uuid, cid: weapon.cid, name: game.i18n.localize('AOV.invalid') })
+      }
+    }
+
+    const devotions = []
+    for (let devotion of context.system.devotions) {
+      let tempLoc = (await game.aov.cid.fromCIDBest({ cid: devotion.cid }))[0]
+      if (tempLoc) {
+        devotions.push({ uuid: devotion.uuid, cid: devotion.cid, name: tempLoc.name })
+      } else {
+        devotions.push({ uuid: devotion.uuid, cid: devotion.cid, name: game.i18n.localize('AOV.invalid') })
+      }
+    }    
+
     const historyTables = []
-    context.hasTables = false
     for (let histTable of context.system.historyToday) {
-      context.hasTables = true
       let tempLoc = (await game.aov.cid.fromCIDBest({ cid: histTable.cid }))[0]
       if (tempLoc) {
-        historyTables.push({ uuid: histTable.uuid, cid: histTable.cid, name: tempLoc.name, label:game.i18n.localize('AOV.' + histTable.historyType) })
+        historyTables.push({ uuid: histTable.uuid, cid: histTable.cid, tableUuid: tempLoc.uuid, name: tempLoc.name, label:game.i18n.localize('AOV.' + histTable.historyType) })
       } else {
-        historyTables.push({ uuid: histTable.uuid, cid: histTable.cid, name: game.i18n.localize('AOV.invalid'), label:game.i18n.localize('AOV.' + histTable.historyType) })
+        historyTables.push({ uuid: histTable.uuid, cid: histTable.cid, tableUuid: "", name: game.i18n.localize('AOV.invalid'), label:game.i18n.localize('AOV.' + histTable.historyType) })
       }
     }
 
@@ -96,12 +119,30 @@ export class AoVHomelandSheet extends AoVItemSheet {
       return 0
     })
 
-
+    const baseSkills=[]
+    for (let baseSkill of this.document.system.baseSkills) {
+      let tempLoc = (await game.aov.cid.fromCIDBest({ cid: baseSkill.cid }))[0]
+      if (tempLoc) {
+        baseSkills.push({ uuid: baseSkill.uuid, cid: baseSkill.cid, name: tempLoc.name, modifier: baseSkill.modifier })
+      } else {
+        baseSkills.push({ uuid: baseSkill.uuid, cid: baseSkill.cid, name: game.i18n.localize('AOV.invalid'), modifier: baseSkill.modifier })
+      }
+    }
+    context.baseSkills = baseSkills.sort((a, b) => a.name.localeCompare(b.name));    
     context.skills = skills.sort(function (a, b) {return a.name.localeCompare(b.name)})
     context.passions = passions.sort(function (a, b) {return a.name.localeCompare(b.name)})
     context.equipment = equipment.sort(function (a, b) {return a.name.localeCompare(b.name)})
+    context.devotions = devotions.sort(function (a, b) {return a.name.localeCompare(b.name)})    
+    context.weapons = weapons.sort(function (a, b) {return a.name.localeCompare(b.name)})    
     context.historyTables = historyTables
-
+    context.nameTables = [];
+    for (const gender of ["male", "female","nicknames"]) {
+      context.nameTables.push({
+        label: "AOV." + gender + "NameTable",
+        collection: "nameTables." + gender,
+        tables: await this.#prepareTables(context.system.nameTables[gender]),
+      });
+    }    
     return context
   }
 
@@ -109,6 +150,9 @@ export class AoVHomelandSheet extends AoVItemSheet {
   async _preparePartContext (partId, context) {
     switch (partId) {
       case 'details':
+      case 'history':
+      case 'equipment':    
+      case 'names':
         context.tab = context.tabs[partId]
         break
       case 'description':
@@ -137,58 +181,6 @@ export class AoVHomelandSheet extends AoVItemSheet {
     return context
   }
 
-  /**
-   *
-   * @param parts
-   */
-  _getTabs (parts) {
-    const tabGroup = 'primary'
-    //Default tab
-    if (!this.tabGroups[tabGroup]) this.tabGroups[tabGroup] = 'details'
-    return parts.reduce((tabs, partId) => {
-      const tab = {
-        cssClass: '',
-        group: tabGroup,
-        id: '',
-        icon: '',
-        label: 'AOV.'
-      }
-      switch (partId) {
-        case 'header':
-        case 'tabs':
-          return tabs
-        case 'details':
-          tab.id = 'details'
-          tab.label += 'details'
-          break
-        case 'description':
-          tab.id = 'description'
-          tab.label += 'description'
-          break
-        case 'gmTab':
-          tab.id = 'gmTab'
-          tab.label += 'gmTab'
-          break
-      }
-      if (this.tabGroups[tabGroup] === tab.id) tab.cssClass = 'active'
-      tabs[partId] = tab
-      return tabs
-    }, {})
-  }
-
-  /**
-   *
-   * @param options
-   */
-  _configureRenderOptions (options) {
-    super._configureRenderOptions(options)
-    //Only show GM tab if you are GM
-    options.parts = ['header', 'tabs', 'details', 'description']
-    if (game.user.isGM) {
-      options.parts.push('gmTab')
-    }
-  }
-
   //Activate event listeners using the prepared sheet HTML
   /**
    *
@@ -196,204 +188,32 @@ export class AoVHomelandSheet extends AoVItemSheet {
    * @param options
    */
   _onRender (context, options) {
-    this.#dragDrop.forEach((d) => d.bind(this.element))
-    this.element.querySelectorAll('.item-delete').forEach(n => n.addEventListener('dblclick', this.#onItemDelete.bind(this)))
-    this.element.querySelectorAll('.item-view').forEach(n => n.addEventListener('click', this.#onItemView.bind(this)))
+    super._onRender (context, options)
   }
 
   //-----------------------ACTIONS-----------------------------------
 
 
-
-  //Allow for a skill being dragged and dropped on to the species sheet
-  /**
-   *
-   * @param event
-   * @param type
-   * @param collectionName
-   */
-  async _onDrop (event, type = 'skill', collectionName = 'skills') {
-    event.preventDefault()
-    event.stopPropagation()
-    let datalistType = 'Item'
-    if (event?.currentTarget?.classList?.contains('passions')) {
-      type = 'passion'
-      collectionName = 'passions'
-    } else if (event?.currentTarget?.classList?.contains('equipment')) {
-      type = 'armour'
-      collectionName = 'equipment'
-    } else if (event?.currentTarget?.classList?.contains('historyToday')) {
-      collectionName = 'historyToday'
-      datalistType = 'RollTable'
-    }
-
-    const dataList = await AOVUtilities.getDataFromDropEvent(event, datalistType)
-    const collection = this.item.system[collectionName] ? foundry.utils.duplicate(this.item.system[collectionName]) : []
-    const groups = this.item.system.groups ? foundry.utils.duplicate(this.item.system.groups) : []
-
-
-    for (const item of dataList) {
-      if (collectionName === 'historyToday') {
-        //This is ok - keep going
-      } else if (!item || !item.system) {
-        continue
-      } else if (['weapon', 'armour', 'gear'].includes(item.type) && collectionName === 'equipment') {
-        //allow us to proceed
-      } else if (![type].includes(item.type)) { continue }
-
-      //Dropping in item list - check the item doesn't already exist
-      if (collection.find(el => el.cid === item.flags.aov.cidFlag.id)) {
-        ui.notifications.warn(game.i18n.format('AOV.ErrorMsg.dupItem', { itemName: (item.name +'(' + item.flags.aov.cidFlag.id +')') }))
-        continue
+  //Find the Roll Tables for a list of table references, using the CID before the UUID
+  async #prepareTables(list) {
+    const tables = [];
+    for (let tableRef of list ?? []) {
+      let thisTable = (await game.aov.cid.fromCIDBest({ cid: tableRef.cid }))[0];
+      //If no hit on CID then use UUID
+      if (!thisTable) {
+        thisTable = await fromUuid(tableRef.uuid);
       }
 
-      let historyType = ''
-      if (['historyToday'].includes(collectionName)) {
-        historyType = await AOVCharCreate.askHistory()
-      }
-
-
-
-      collection.push({ uuid: item.uuid, cid: item.flags.aov.cidFlag.id, historyType: historyType })
-
+      //Keep the stored UUID so the entry can be deleted even if the CID resolves to a different document
+      tables.push({
+        name: thisTable?.name ?? tableRef.name,
+        uuid: tableRef.uuid,
+        cid: tableRef.cid,
+        tableUuid: thisTable?.uuid ?? "",
+        valid: !!thisTable,
+      });
     }
-    await this.item.update({ [`system.${collectionName}`]: collection })
-    return
-  }
-
-  //Delete's a skill in the main  list
-  /**
-   *
-   * @param event
-   * @param collectionName
-   */
-  async #onItemDelete (event, collectionName = 'skills') {
-    event.preventDefault()
-    event.stopImmediatePropagation()
-    collectionName = event.currentTarget.dataset.coll
-    const item = $(event.currentTarget).closest('.item')
-    const itemId = item.data('item-id')
-    const itemIndex = this.item.system[collectionName].findIndex(i => (itemId && i.uuid === itemId))
-    if (itemIndex > -1) {
-      const collection = this.item.system[collectionName] ? foundry.utils.duplicate(this.item.system[collectionName]) : []
-      collection.splice(itemIndex, 1)
-      await this.item.update({ [`system.${collectionName}`]: collection })
-    }
-  }
-
-
-  //View a skill from the main list
-  /**
-   *
-   * @param event
-   */
-  async #onItemView (event) {
-    const item = $(event.currentTarget).closest('.item')
-    const cid = item.data('cid')
-    let tempItem = (await game.aov.cid.fromCIDBest({ cid: cid }))[0]
-    if (tempItem) { tempItem.sheet.render(true) };
-  }
-
-
-
-  // DragDrop
-  //
-  //
-
-  /**
-   *
-   * @param selector
-   */
-  _canDragStart (selector) {
-    // game.user fetches the current user
-    return this.isEditable
-  }
-
-  /**
-   *
-   * @param selector
-   */
-  _canDragDrop (selector) {
-    // game.user fetches the current user
-    return this.isEditable
-  }
-
-
-  /**
-   *
-   * @param event
-   */
-  _onDragStart (event) {
-    const li = event.currentTarget
-    if ('link' in event.target.dataset) return
-
-    let dragData = null
-
-    // Active Effect
-    if (li.dataset.effectId) {
-      const effect = this.item.effects.get(li.dataset.effectId)
-      dragData = effect.toDragData()
-    }
-
-    if (!dragData) return
-
-    // Set data transfer
-    event.dataTransfer.setData('text/plain', JSON.stringify(dragData))
-  }
-
-  /**
-   *
-   * @param event
-   */
-  _onDragOver (event) {}
-
-
-
-  /**
-   *
-   * @param event
-   * @param data
-   */
-  async _onDropItem (event, data) {
-    if (!this.item.isOwner) return false
-  }
-
-  /**
-   *
-   * @param event
-   * @param data
-   */
-  async _onDropFolder (event, data) {
-    if (!this.item.isOwner) return []
-  }
-
-  /**
-   *
-   */
-  get dragDrop () {
-    return this.#dragDrop
-  }
-
-  // This is marked as private because there's no real need
-  // for subclasses or external hooks to mess with it directly
-  #dragDrop
-
-  /**
-   *
-   */
-  #createDragDropHandlers () {
-    return this.options.dragDrop.map((d) => {
-      d.permissions = {
-        dragstart: this._canDragStart.bind(this),
-        drop: this._canDragDrop.bind(this)
-      }
-      d.callbacks = {
-        dragstart: this._onDragStart.bind(this),
-        dragover: this._onDragOver.bind(this),
-        drop: this._onDrop.bind(this)
-      }
-      return new foundry.applications.ux.DragDrop.implementation(d)
-    })
+    return tables;
   }
 
 }

@@ -88,6 +88,7 @@ export class AoVNPCSheet extends AoVActorSheet {
     context.showEffects = !context.system.locked
     if ((context.effects).length > 0 || (this.document.effects).length>0) {context.showEffects = true}
     await this._prepareItems(context)
+    await this._prepareStatus(context);
     return context
   }
 
@@ -98,6 +99,27 @@ export class AoVNPCSheet extends AoVActorSheet {
     return context
   }
 
+  /**
+   *Handle Actor's Statuses
+   * @param context
+   */  
+  _prepareStatus(context) {
+    context.statusIcons = CONFIG.statusEffects
+      .map((c) => {
+        const hasCondition = this.actor.statuses.has(c.id);
+        return {
+          id: c.id,
+          name: c.name,
+          img: c.img,
+          active: hasCondition,
+        };
+      })
+      .reduce((acc, o, index) => {
+        acc[o.id] = o;
+        return acc;
+      }, {});
+  }
+    
   //Handle Actor's Items
   /**
    *

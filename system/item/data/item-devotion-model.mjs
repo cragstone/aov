@@ -1,3 +1,4 @@
+import { AOVSelectLists } from '../../apps/select-lists.mjs'
 import AOVItemBaseModel from './base-item-model.mjs'
 
 export default class AOVDevotionModel extends AOVItemBaseModel {
@@ -12,6 +13,8 @@ export default class AOVDevotionModel extends AOVItemBaseModel {
     schema.dp = new fields.NumberField({ ...requiredInteger, initial: 0 })  //Devotion Points
     schema.ideals = new fields.StringField({ required: true, blank: true, initial: '' })  //Ideals
     schema.skills = new fields.ArrayField(new fields.DataField(), { initial: [] }) //Add a relevant Worship Deity skill
+    schema.favoured = new fields.ArrayField(new fields.DataField(), { initial: [] }) //Favoured skills    
+    schema.favouredGroup = new fields.StringField({ required: true, blank: true, initial: '' })  //Favoured skill Group    
     return schema
   }
 

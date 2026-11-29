@@ -41,3 +41,7 @@ prose-mirror button.toggle {
 prose-mirror .journal-page-content {
   color: var(--aov-primary-font-colour);
 }
+
+.item-notes .prosemirror {
+  height: 400px;
+}

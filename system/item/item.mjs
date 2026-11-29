@@ -5,53 +5,54 @@ import { isCtrlKey } from '../apps/helper.mjs'
 export class AOVItem extends Item {
 
   /**
-   *
-   * @param data
-   * @param context
+   * Determine default artwork based on the provided item data.
+   * @param {ItemData} itemData  The source item data.
+   * @returns {{img: string}}    Candidate item image.
    */
-  constructor (data, context) {
-    if (typeof data.img === 'undefined') {
-      if (data.type === 'armour') {
-        data.img = 'systems/aov/art-assets/leather-armor.svg'
-      } else if (data.type === 'devotion') {
-        data.img = 'systems/aov/art-assets/viking-longhouse.svg'
-      } else if (data.type === 'family') {
-        data.img = 'systems/aov/art-assets/ages.svg'
-      } else if (data.type === 'gear') {
-        data.img = 'systems/aov/art-assets/knapsack.svg'
-      } else if (data.type === 'history') {
-        data.img = 'systems/aov/art-assets/scroll-unfurled.svg'
-      } else if (data.type === 'hitloc') {
-        data.img = 'systems/aov/art-assets/arm-bandage.svg'
-      } else if (data.type === 'homeland') {
-        data.img = 'systems/aov/art-assets/iceland.svg'
-      } else if (data.type === 'npcpower') {
-        data.img = 'systems/aov/art-assets/lightning-helix.svg'
-      } else if (data.type === 'passion') {
-        data.img = 'systems/aov/art-assets/shining-heart.svg'
-      } else if (data.type === 'rune') {
-        data.img = 'systems/aov/art-assets/rune-stone.svg'
-      } else if (data.type === 'runescript') {
-        data.img = 'systems/aov/art-assets/rune-sword.svg'
-      } else if (data.type === 'seidur') {
-        data.img = 'systems/aov/art-assets/magic-swirl.svg'
-      } else if (data.type === 'skill') {
-        data.img = 'systems/aov/art-assets/anvil.svg'
-      } else if (data.type === 'species') {
-        data.img = 'systems/aov/art-assets/embrassed-energy.svg'
-      } else if (data.type === 'thrall') {
-        data.img = 'systems/aov/art-assets/person.svg'
-      } else if (data.type === 'weapon') {
-        data.img = 'systems/aov/art-assets/axe-sword.svg'
-      } else if (data.type === 'weaponcat') {
-        data.img = 'systems/aov/art-assets/master-of-arms.svg'
-      } else if (data.type === 'wound') {
-        data.img = 'systems/aov/art-assets/cut-palm.svg'
-      }
+  static getDefaultArtwork (itemData) {
+    switch (itemData.type) {
+      case 'armour':
+        return { img: 'systems/aov/art-assets/leather-armor.svg' };
+      case 'skill':
+        return { img: 'systems/aov/art-assets/anvil.svg' };
+      case 'divine':
+        return { img: 'systems/aov/art-assets/mighty-force.svg' };
+      case 'devotion':
+        return { img: 'systems/aov/art-assets/viking-longhouse.svg' };
+      case 'family':
+        return { img: 'systems/aov/art-assets/ages.svg' };
+      case 'gear':
+        return { img: 'systems/aov/art-assets/knapsack.svg' };
+      case 'history':
+        return { img: 'systems/aov/art-assets/scroll-unfurled.svg' };
+      case 'hitloc':
+        return { img: 'systems/aov/art-assets/arm-bandage.svg' };
+      case 'homeland':
+        return { img: 'systems/aov/art-assets/iceland.svg' };
+      case 'npcpower':
+        return { img: 'systems/aov/art-assets/lightning-helix.svg' };
+      case 'passion':
+        return { img: 'systems/aov/art-assets/shining-heart.svg' };
+      case 'rune':
+        return { img: 'systems/aov/art-assets/rune-stone.svg' };
+      case 'runescript':
+        return { img: 'systems/aov/art-assets/rune-sword.svg' };                                                
+      case 'seidur':
+        return { img: 'systems/aov/art-assets/magic-swirl.svg' };
+      case 'species':
+        return { img: 'systems/aov/art-assets/embrassed-energy.svg' };
+      case 'thrall':
+        return { img: 'systems/aov/art-assets/person.svg' };
+      case 'weapon':
+        return { img: 'systems/aov/art-assets/axe-sword.svg' };
+      case 'weaponcat':
+        return { img: 'systems/aov/art-assets/master-of-arms.svg' };
+      case 'wound':
+        return { img: 'systems/aov/art-assets/cut-palm.svg' };
+      default:
+        return super.getDefaultArtwork (itemData);
     }
-    super(data, context)
   }
-
 
   /**
    *
@@ -118,37 +119,11 @@ export class AOVItem extends Item {
    */
   static async createDialog (data={}, createOptions={}, { types, ...options }={}) {
     //Enter the document types you want to remove from the side bar create option - 'base' is removed in the super
-    const invalid = ['wound', 'family', 'runescript', 'seidur', 'thrall', 'npcpower']
+    const invalid = ['wound', 'family', 'runescript', 'seidur', 'thrall']
 
     if (!types) types = this.TYPES.filter(type => !invalid.includes(type))
     else types = types.filter(type => !invalid.includes(type))
     return super.createDialog(data, createOptions, { types, ...options })
-  }
-
-  /** @override */
-  static async _onCreateOperation (documents, operation, user) {
-    super._onCreateOperation(documents, operation, user)
-    /* Copied from FoundryVTT v12 item.mjs replacing Actor with ActorDelta */
-    if ( !(operation.parent instanceof ActorDelta) || !CONFIG.ActiveEffect.legacyTransferral || !user.isSelf ) return
-    const cls = getDocumentClass('ActiveEffect')
-
-    // Create effect data
-    const toCreate = []
-    for ( let item of documents ) {
-      for ( let e of item.effects ) {
-        if ( !e.transfer ) continue
-        const effectData = e.toJSON()
-        effectData.origin = item.uuid
-        toCreate.push(effectData)
-      }
-    }
-
-    // Asynchronously create transferred Active Effects
-    operation = { ...operation }
-    delete operation.data
-    operation.renderSheet = false
-    // noinspection ES6MissingAwait
-    cls.createDocuments(toCreate, operation)
   }
 
   //Handle clickable rolls from macros

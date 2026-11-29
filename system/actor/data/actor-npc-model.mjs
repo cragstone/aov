@@ -1,4 +1,5 @@
 import AOVActorBaseModel from './base-actor-model.mjs'
+import { AOVStatusEffects } from '../../apps/status-effects.mjs'
 
 export default class AOVNPCModel extends AOVActorBaseModel {
 
@@ -22,6 +23,13 @@ export default class AOVNPCModel extends AOVActorBaseModel {
     schema.devotionView = new fields.BooleanField({ initial: true }) //Expand NPC devotions
     schema.effectView = new fields.BooleanField({ initial: true }) //Expand NPC active effects
     schema.spiritAn = new fields.StringField({ required: true, blank: true })
+    schema.status = new fields.SchemaField ({
+        debilitated: new fields.BooleanField({ initial: false }),
+        unconscious: new fields.BooleanField({ initial: false }),
+        dying: new fields.BooleanField({ initial: false }),
+        berserk: new fields.BooleanField({ initial: false }),
+        dead: new fields.BooleanField({ initial: false })                                  
+    })
     return schema
   }
 

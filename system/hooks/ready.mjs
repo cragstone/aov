@@ -17,8 +17,9 @@ export default function Ready () {
   console.log('///////////////////////////////////')
 
   game.aov.categories = AOVSelectLists.preLoadCategoriesCategories()
-  game.aov.weaponCategories = AOVSelectLists.getWeaponCategories
-  game.aov.weaponSkillsList = AOVSelectLists.getWeaponSkills
+  game.aov.weaponCategories = AOVSelectLists.getWeaponCategories()
+  game.aov.weaponSkillsList = AOVSelectLists.getWeaponSkills()
+  game.aov.melSkillsList = AOVSelectLists.getMeleeSkills()       
 
   // Determine if a system update has occured
   if (!game.user.isGM) return

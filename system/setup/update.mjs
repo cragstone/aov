@@ -11,6 +11,7 @@ export async function updateWorld ({ bypassVersionCheck = false } = {}) {
   let migrate136 = false
   let migrate1310 = false
   let migrate1312 = false
+  let migrate148 = foundry.utils.isNewerVersion('14.8', currentVersion ?? '0')
 
   //If not a new install then check for migrations
   if (currentVersion !='') {
@@ -26,6 +27,7 @@ export async function updateWorld ({ bypassVersionCheck = false } = {}) {
     if (foundry.utils.isNewerVersion('13.12', currentVersion ?? '0')) {
       migrate1312 = true
     }
+
   }
 
   let msgdata = {
@@ -33,7 +35,8 @@ export async function updateWorld ({ bypassVersionCheck = false } = {}) {
     targetVersion,
     migrate136,
     migrate1310,
-    migrate1312
+    migrate1312,
+    migrate148
   }
 
   let response = await updateDialog('systems/aov/templates/updates/welcome.hbs', msgdata)
@@ -64,6 +67,14 @@ export async function updateWorld ({ bypassVersionCheck = false } = {}) {
     }
     await skillNameUpdate()
   }
+
+  if (migrate148) {
+    if (!response) {
+      ui.notifications.warn('Item Migration to Version 14.8 cancelled')
+      return
+    }
+    await devotionUpdate()
+  }  
 
   await game.settings.set('aov', 'systemVersion', targetVersion)
 }
@@ -156,7 +167,6 @@ export async function skillNameUpdate () {
   for (let item of game.items) {
     if (item.type != 'skill') {continue}
     if (item.system.mainName != '') {continue}
-    console.log(item.name)
     item.update ({ 'system.mainName': item.name })
   }
   //Update Skills in Actors
@@ -164,7 +174,6 @@ export async function skillNameUpdate () {
     for (let item of actor.items) {
       if (item.type != 'skill') {continue}
       if (item.system.mainName != '') {continue}
-      console.log(item.name)
       item.update ({ 'system.mainName': item.name })
     }
   }
@@ -175,7 +184,6 @@ export async function skillNameUpdate () {
       for (let item of token.delta.items) {
         if (item.type != 'skill') { continue }
         if (item.system.mainName != '') {continue}
-        console.log(item.name)
         item.update ({ 'system.mainName': item.name })
       }
     }
@@ -183,3 +191,20 @@ export async function skillNameUpdate () {
 
 }
 
+export async function devotionUpdate() {
+  for (const actor of game.actors){
+    for (let item of actor.items) {
+      if (item.type != 'devotion') continue;
+      let tempitem = (await game.aov.cid.fromCIDBest({ cid: item.flags?.aov?.cidFlag?.id }))[0]
+      let changes = {}
+      if(!tempitem) continue;
+      if (tempitem.system?.favoured && item.system.favoured.length === 0) {
+        changes = Object.assign(changes, {'system.favoured':tempitem.system.favoured})
+      }
+      if (tempitem.system?.favouredGroup && (item.system.favouredGroup === "" || item.system.favouredGroup === "none")) {
+        changes = Object.assign(changes, {'system.favouredGroup': tempitem.system.favouredGroup})
+      }
+      await item.update(changes)
+    } 
+  }
+}

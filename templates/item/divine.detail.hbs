@@ -1,0 +1,31 @@
+<section class='item tab details draggable {{tab.cssClass}}' data-group='primary' data-tab='details'>
+
+
+  <div class="gear-detail-grid">
+    <div class="new-row line-space bold">{{localize 'TYPES.Item.devotion'}}</div>
+    <div>
+      <select class="gear-input" data-handle-change name='system.devotion' {{#unless isGM}}disabled{{/unless}}>
+        {{selectOptions devotionList selected=item.system.devotion}}
+      </select>
+    </div>
+    <div class="new-row bold">{{localize 'AOV.minDevotion'}}</div>
+    <input class="gear-input" name='system.minDevotion' type='number' value='{{item.system.minDevotion}}' {{#unless isGM}}disabled{{/unless}}/>
+
+
+    <div class="new-row">&nbsp</div>
+    <div class="new-row line-space bold">{{localize 'AOV.duration.label'}}</div>
+    <input class="gear-input" name='system.duration' type='text' value='{{item.system.duration}}' {{#unless isGM}}disabled{{/unless}}/>
+
+    <div class="new-row">&nbsp</div>
+    <div class="new-row bold">{{localize 'AOV.devPoints'}}</div>
+    <input class="gear-input" name='system.dpCost' type='number' value='{{item.system.dpCost}}' {{#unless isGM}}disabled{{/unless}}/>
+    <div class="new-row bold">{{localize 'AOV.devPointsVar'}}</div>    
+    <div class="centre" {{#if isGM}} data-action="itemToggle"{{/if}} data-property="varDP">
+      <a class="icon16">
+        <i class="fa-regular {{#if system.varDP}}fa-square-check{{else}}fa-square{{/if}}"></i>
+      </a>
+    </div>
+
+
+  </div>
+</section>
