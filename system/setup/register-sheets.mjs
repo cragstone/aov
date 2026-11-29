@@ -1,4 +1,5 @@
 import { AoVCharacterSheet } from '../actor/sheets/character-sheet.mjs'
+import { AoVCommunitySheet } from '../actor/sheets/community-sheet.mjs'
 import { AoVNPCSheet } from '../actor/sheets/npc-sheet.mjs'
 import { AoVFarmSheet } from '../actor/sheets/farm-sheet.mjs'
 import { AoVShipSheet } from '../actor/sheets/ship-sheet.mjs'
@@ -40,6 +41,10 @@ export function registerSheets () {
   collections.Actors.unregisterSheet('core', sheets.ActorSheetV2)
   collections.Actors.registerSheet('aov', AoVCharacterSheet, {
     types: ['character'],
+    makeDefault: true
+  })
+  collections.Actors.registerSheet('aov', AoVCommunitySheet, {
+    types: ['community'],
     makeDefault: true
   })
   collections.Actors.registerSheet('aov', AoVNPCSheet, {

@@ -418,6 +418,9 @@ export class AOVActor extends Actor {
 
     if (typeof data.img === 'undefined') {
       switch (data.type) {
+        case 'community':
+          data.img = 'systems/aov/art-assets/meeple-circle.svg'
+          break
         case 'farm':
           data.img = 'systems/aov/art-assets/grain-bundle.svg'
           break

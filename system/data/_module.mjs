@@ -1,6 +1,7 @@
 //Actors
 export { default as AOVActorBaseModel } from '../actor/data/base-actor-model.mjs'
 export { default as AOVCharacterModel } from '../actor/data/actor-character-model.mjs'
+export { default as AOVCommunityModel } from '../actor/data/actor-community-model.mjs'
 export { default as AOVNPCModel } from '../actor/data/actor-npc-model.mjs'
 export { default as AOVFarmModel } from '../actor/data/actor-farm-model.mjs'
 export { default as AOVShipModel } from '../actor/data/actor-ship-model.mjs'

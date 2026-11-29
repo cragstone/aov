@@ -713,6 +713,57 @@ nav.aov.characterSmall.tabs [data-tab]{
   padding-left: 5px;
 }
 
+.aov.community {
+  font-family: var(--aov-primary-font);
+  color: var(--aov-primary-font-colour);
+  font-size: var(--aov-primary-font-size);
+  background-image: var(--aov-background);
+  background-repeat: no-repeat;
+  background-size: cover;
+
+  section.community.tab.details {
+    overflow: hidden;
+
+    .member-group {
+      align-items: stretch;
+      overflow: hidden;
+      flex: 1;
+      flex-wrap: nowrap;
+
+      .member-names {
+        flex: 0.5;
+        overflow-y: auto;
+
+        a {
+          text-overflow: ellipsis;
+          overflow: hidden;
+          white-space: nowrap;
+        }
+      }
+
+      .member-list {
+        overflow-y: scroll;
+
+        .single-member {
+          margin-bottom: 2rem;
+
+          .flexrow {
+            column-gap: 1rem;
+
+            input.percent-number {
+              flex: 0 0 3rem;
+            }
+
+            a.secIcon {
+              flex: 0 0 auto;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
 .aov .quickstart {
   padding-left: 25px;
   padding-right: 25px;

@@ -1,0 +1,59 @@
+<section class="community tab details draggable {{tab.cssClass}} flexcol" data-group="primary" data-tab="details">
+    <div class="member-group flexrow">
+        <div class="member-names flexcol">
+            {{#each actor.system.members as |member offset|}}
+                <a data-action="scrollMember" data-member-offset="{{offset}}">#{{counter offset}} {{member.name}}</a>
+            {{/each}}
+        </div>
+        <div class="member-list flexcol">
+            {{#each actor.system.members as |member offset|}}
+                <div class="single-member" data-member-offset="{{offset}}">
+                    <div class="new-row bold">{{localize 'AOV.gender'}}</div>
+                    <div class="centre"><input class="centre" name='system.members.{{offset}}.duration' type="text" value="{{member.gender}}"/></div>
+                    <div class="new-row">&nbsp</div>
+
+                    <div class="new-row bold">{{localize 'AOV.age'}}</div>
+                    <div class="centre"><input class="centre" name='system.members.{{offset}}.age' type="number" value="{{member.age}}"/></div>
+                    <div class="new-row">&nbsp</div>
+
+                    <div class="new-row bold">{{localize 'AOV.status'}}</div>
+                    <div class="centre"><input class="centre" name='system.members.{{offset}}.status' type="text" value="{{member.status}}"/></div>
+                    <div class="new-row">&nbsp</div>
+
+                    <div class="new-row bold">{{localize 'AOV.name'}}</div>
+                    <div class="centre"><input class="centre" name='system.members.{{offset}}.name' type="text" value="{{member.name}}"/></div>
+                    <div class="new-row">&nbsp</div>
+
+                    <div class="new-row bold">{{localize 'AOV.nickname'}}</div>
+                    <div class="centre"><input class="centre" name='system.members.{{offset}}.nickname' type="text" value="{{member.nickname}}"/></div>
+                    <div class="new-row">&nbsp</div>
+
+                    <div class="new-row bold">{{localize 'AOV.distinguishingFeature'}}</div>
+                    <div class="centre"><input class="centre" name='system.members.{{offset}}.distinguishingFeature' type="text" value="{{member.distinguishingFeature}}"/></div>
+                    <div class="new-row">&nbsp</div>
+
+                    <div class="new-row bold">{{localize 'AOV.persTypeAbbr'}}</div>
+                    <div class="centre"><input class="centre" name='system.members.{{offset}}.personality' type="text" value="{{member.personality}}"/></div>
+                    <div class="new-row">&nbsp</div>
+
+                    <div class="new-row bold">{{localize 'AOV.community.PrimarySkill'}}</div>
+                    <div class="centre flexrow">
+                        <input class="centre" name='system.members.{{offset}}.bestSkill.name' type="text" value="{{member.bestSkill.name}}"/>
+                        <input class="centre percent-number" name='system.members.{{offset}}.bestSkill.name' type="number" value="{{member.bestSkill.value}}"/>
+                        <a class="secIcon" data-tooltip="{{ localize 'AOV.TokenCreationRoll.ButtonRoll'}}" data-action="rollPrimarySkill"><i class="mediumIcon fas fa-dice"></i></a>
+                    </div>
+                    <div class="new-row">&nbsp</div>
+
+                    <div class="new-row bold">{{localize 'AOV.community.SecondarySkill'}}</div>
+                    <div class="centre flexrow">
+                        <input class="centre" name='system.members.{{offset}}.otherSkill.name' type="text" value="{{member.otherSkill.name}}"/>
+                        <input class="centre percent-number" name='system.members.{{offset}}.otherSkill.name' type="number" value="{{member.otherSkill.value}}"/>
+                        <a class="secIcon" data-tooltip="{{ localize 'AOV.TokenCreationRoll.ButtonRoll'}}" data-action="rollSecondarySkill"><i class="mediumIcon fas fa-dice"></i></a>
+                    </div>
+                    <div class="new-row">&nbsp</div>
+
+                </div>
+            {{/each}}
+        </div>
+    </div>
+</section>

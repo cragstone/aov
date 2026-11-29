@@ -54,6 +54,7 @@ export default function Init () {
 
   //Declare Data Models
   CONFIG.Actor.dataModels.character = models.AOVCharacterModel
+  CONFIG.Actor.dataModels.community = models.AOVCommunityModel
   CONFIG.Actor.dataModels.npc = models.AOVNPCModel
   CONFIG.Actor.dataModels.farm = models.AOVFarmModel
   CONFIG.Actor.dataModels.ship = models.AOVShipModel

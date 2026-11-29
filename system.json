@@ -162,6 +162,12 @@
           "gmNotes"
         ]
       },
+      "community": {
+        "htmlFields": [
+          "description",
+          "gmNotes"
+        ]
+      },
       "npc": {
         "htmlFields": [
           "description",
