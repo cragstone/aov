@@ -881,8 +881,8 @@ nav.aov.characterSmall.tabs [data-tab]{
 .aov .status-effects-header {
   list-style: none;
   display: block;
-  column-count: 3;
-  column-fill: balanced;
+  column-count: 2;
+  column-fill: balance;
   padding: 0;
   margin: 0;
 }

@@ -48,6 +48,7 @@ export class AOVActor extends Actor {
     //Prepare data for different actor types
     this._prepareCharacterData(actorData)
     this._prepareNPCData(actorData)
+  
   }
 
   //Prepare Character specific data
@@ -63,6 +64,7 @@ export class AOVActor extends Actor {
     systemData.actualEnc = 0
     systemData.encPenaltyLabel = '0 ' + game.i18n.localize('AOV.mrAbbr') +'/0%'
     systemData.lockedMP = 0
+    systemData.weaponCats['all-weapons'] = 0
     let totDam = 0
     let birthYr = game.settings.get('aov', 'gameYear')-10
     let familyList = actorData.items.filter(itm => itm.type === 'family').filter(dItm => dItm.system.depend).filter(fItm => !fItm.system.died)
@@ -117,6 +119,8 @@ export class AOVActor extends Actor {
               systemData.weaponCats[catName] = itm.system.total
             }
           }
+          //And adjust All Weapons weapon cat
+          if (itm.system.total > systemData.weaponCats['all-weapons']) systemData.weaponCats['all-weapons'] = itm.system.total          
         }
 
       } else if (itm.type === 'passion') {
@@ -164,11 +168,17 @@ export class AOVActor extends Actor {
     //Go through items a second time to calculate a second round of values
     let armourList = actorData.items.filter(i => i.type === 'armour').filter(j => j.system.equipStatus === 1)
     let totalDmg = 0
+    let ullursshield = 0;
+    if (actorData.statuses.has('ullursshield')) {
+      let shield = (actorData.items.find((itm)=>itm.type === 'weapon' && itm.system?.weaponCat === 'i.weaponcat.shield' && itm.system?.equipStatus === 1 ))
+      if (shield) ullursshield = Math.round(shield.system.currHP/2)
+    }  
+
     for (let itm of actorData.items) {
       //Go through Hit Locations and calc AP, Max HP, and current HP
       if (itm.type === 'hitloc') {
         //Calc Current and Max AP
-        itm.system.map = 0 + actorData.system.apBonus + itm.system.apMod
+        itm.system.map = 0 + actorData.system.apBonus + itm.system.apMod + ullursshield
         if (armourList.length>0){
           for (let aItm of armourList){
             if (itm.system.lowRoll>=aItm.system.lowLoc && itm.system.highRoll<=aItm.system.highLoc) {
@@ -176,6 +186,8 @@ export class AOVActor extends Actor {
             }
           }
         }
+
+
 
         //Check Armour Override Active Effect
         itm.system.map = Math.max(itm.system.map, actorData.system.apBestow)
@@ -210,6 +222,10 @@ export class AOVActor extends Actor {
         }
         let catScore = actorData.system.weaponCats[catName] ?? 0
         itm.system.total = Math.max(weaponScore, Math.ceil(catScore/2))
+
+        if (actorData.statuses.has('weaponmastery') || itm.system.weaponCat === 'i.weaponcat.all-weapons') {
+          itm.system.total = actorData.system.weaponCats['all-weapons']
+        }        
       }
 
       if (itm.type === 'devotion') {
@@ -356,7 +372,7 @@ export class AOVActor extends Actor {
       systemData.myt = AOVActor._skillCatMyt(systemData)
       systemData.per = AOVActor._skillCatPer(systemData)
       systemData.ste = AOVActor._skillCatSte(systemData)
-      systemData.cbt = systemData.man
+      systemData.cbt = systemData.man + (actorData.statuses.has('warcry') ? 20 : 0)
 
       //Personality Type Bonus
       if (systemData.persType) {

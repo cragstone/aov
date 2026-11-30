@@ -7,15 +7,17 @@
     </div>
      <div class="status-effects-header">
       {{#each statusIcons as |status|}}
-        <div class="status-effects-grid" data-effect-id="{{ status.id }}" data-effect-uuid="{{ status.uuid }}">
-          <div>{{localize status.name}}</div>
-          <div class="centre" data-action="toggleStatus" data-property={{status.id}}><a class="icon16">
-          {{#if status.active}}
-            <i class="fa-regular fa-square-check"></i></a></div>
-          {{else}}
-            <i class="fa-regular fa-square"></i></a></div>
-          {{/if}} 
-        </div>  
+        {{#if status.visible}}
+          <div class="status-effects-grid" data-effect-id="{{ status.id }}" data-effect-uuid="{{ status.uuid }}">
+            <div>{{localize status.name}}</div>
+            <div class="centre" data-action="toggleStatus" data-property={{status.id}}><a class="icon16">
+            {{#if status.active}}
+              <i class="fa-regular fa-square-check"></i></a></div>
+            {{else}}
+              <i class="fa-regular fa-square"></i></a></div>
+            {{/if}} 
+          </div>  
+        {{/if}}
       {{/each}}
     </div>  
     <br>

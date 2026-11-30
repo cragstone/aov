@@ -315,6 +315,7 @@ export class AoVCharacterSheet extends AoVActorSheet {
           name: c.name,
           img: c.img,
           active: hasCondition,
+          visible: c.visible,
         };
       })
       .reduce((acc, o, index) => {

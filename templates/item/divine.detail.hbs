@@ -26,6 +26,16 @@
       </a>
     </div>
 
+    {{#if hasOwner}}
+    <div class="new-row">&nbsp</div>
+      <div class="new-row bold">{{localize 'AOV.active'}}</div>    
+      <div class="centre" {{#if isGM}} data-action="itemToggle"{{/if}} data-property="active">
+        <a class="icon16">
+          <i class="fa-regular {{#if system.active}}fa-square-check{{else}}fa-square{{/if}}"></i>
+        </a>
+      </div>
+    {{/if}}    
+
 
   </div>
 </section>
