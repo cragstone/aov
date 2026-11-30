@@ -48,6 +48,7 @@ export class AOVActor extends Actor {
     //Prepare data for different actor types
     this._prepareCharacterData(actorData)
     this._prepareNPCData(actorData)
+    this._prepareCommunityData(actorData)
   
   }
 
@@ -296,6 +297,19 @@ export class AOVActor extends Actor {
 
 
     systemData.hp.value = systemData.hp.max - totalDmg
+  }
+
+  /**
+   *
+   * @param actorData
+   */
+  _prepareCommunityData (actorData) {
+    if (actorData.type !== 'community') return
+    for (let itm of actorData.items) {
+      if (itm.type === 'skill'){
+        itm.system.total = (itm.system.base ?? 0) + (itm.system.effects ?? 0)
+      }
+    }
   }
 
   /**

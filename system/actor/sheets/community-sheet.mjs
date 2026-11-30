@@ -56,10 +56,11 @@ export class AoVCommunitySheet extends AoVActorSheet {
             const item = context.actor.items.get(parsedMember.bestSkill.itemId)
             if (item) {
               parsedMember.bestSkill.name = item.name
-              // TODO find where total is set
-              parsedMember.bestSkill.value = item.system.base
+              parsedMember.bestSkill.value = item.system.total
+              parsedMember.bestSkill.modified = (item.system.effects !== 0)
               parsedMember.bestSkill.missing = false
             } else {
+              parsedMember.bestSkill.modified = false
               parsedMember.bestSkill.missing = true
             }
           }
@@ -67,10 +68,11 @@ export class AoVCommunitySheet extends AoVActorSheet {
             const item = context.actor.items.get(parsedMember.otherSkill.itemId)
             if (item) {
               parsedMember.otherSkill.name = item.name
-              // TODO find where total is set
-              parsedMember.otherSkill.value = item.system.base
+              parsedMember.otherSkill.value = item.system.total
+              parsedMember.otherSkill.modified = (item.system.effects !== 0)
               parsedMember.otherSkill.missing = false
             } else {
+              parsedMember.otherSkill.modified = false
               parsedMember.otherSkill.missing = true
             }
           }
