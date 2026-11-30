@@ -746,6 +746,9 @@ nav.aov.characterSmall.tabs [data-tab]{
 
         .single-member {
           margin-bottom: 2rem;
+          padding: 10px;
+          border: 1px solid var(--aov-primary-font-colour);
+          border-radius: 4px;
 
           .flexrow {
             column-gap: 1rem;

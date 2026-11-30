@@ -114,7 +114,7 @@ export default class AOVCommunityModel extends AOVActorBaseModel {
         }
         members.push(member)
       }
-      this.update({ members })
+      this.parent.update({'system.members': members })
     } else {
       ui.notifications.warn('AOV.ErrorMsg.cantTransfer');
     }

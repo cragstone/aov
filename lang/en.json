@@ -1153,6 +1153,7 @@
   "AOV.TokenCreationRoll.ButtonSkip": "Do nothing",
   "AOV.TokenCreationRoll.Prompt": "Please select an option for creating stats",
   "AOV.TokenCreationRoll.Rolled": "{name} characteristics rolled",
+  "AOV.TokenCreationRoll.SkillRoll": "Roll Skill",  
   "AOV.TokenCreationRoll.SkillVariantPrompt": "Please select an option for skills variants",
   "AOV.TokenCreationRoll.SkillVariantRolled": "{name} skills variants rolled",
   "AOV.TokenCreationRoll.StatVariantPrompt": "Please select an option for stats variants",

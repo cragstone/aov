@@ -5,7 +5,7 @@ export class AoVCommunitySheet extends AoVActorSheet {
     classes: ['community'],
     position: {
       width: 610,
-      height: 570
+      height: 600
     },
     actions: {
       randomStats: this.#randomStats,

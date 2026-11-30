@@ -40,7 +40,7 @@
                     <div class="centre flexrow">
                         <input class="centre" name='system.members.{{offset}}.bestSkill.name' type="text" value="{{member.bestSkill.name}}"/>
                         <input class="centre percent-number" name='system.members.{{offset}}.bestSkill.name' type="number" value="{{member.bestSkill.value}}"/>
-                        <a class="secIcon" data-tooltip="{{ localize 'AOV.TokenCreationRoll.ButtonRoll'}}" data-action="rollPrimarySkill"><i class="mediumIcon fas fa-dice"></i></a>
+                        <a class="secIcon" data-tooltip="{{ localize 'AOV.TokenCreationRoll.SkillRoll'}}" data-action="rollPrimarySkill"><i class="mediumIcon fas fa-dice"></i></a>
                     </div>
                     <div class="new-row">&nbsp</div>
 
@@ -48,9 +48,9 @@
                     <div class="centre flexrow">
                         <input class="centre" name='system.members.{{offset}}.otherSkill.name' type="text" value="{{member.otherSkill.name}}"/>
                         <input class="centre percent-number" name='system.members.{{offset}}.otherSkill.name' type="number" value="{{member.otherSkill.value}}"/>
-                        <a class="secIcon" data-tooltip="{{ localize 'AOV.TokenCreationRoll.ButtonRoll'}}" data-action="rollSecondarySkill"><i class="mediumIcon fas fa-dice"></i></a>
+                        <a class="secIcon" data-tooltip="{{ localize 'AOV.TokenCreationRoll.SkillRoll'}}" data-action="rollSecondarySkill"><i class="mediumIcon fas fa-dice"></i></a>
                     </div>
-                    <div class="new-row">&nbsp</div>
+                    
 
                 </div>
             {{/each}}
