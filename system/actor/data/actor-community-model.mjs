@@ -2,6 +2,17 @@ import AOVActorBaseModel from './base-actor-model.mjs'
 
 export default class AOVCommunityModel extends AOVActorBaseModel {
   /**
+   * @returns {object}
+   */
+  static get communityPassionTargetTypes () {
+    return {
+      NAME: 'NAME',
+      MEMBER: 'MEMBER',
+      UUID: 'UUID'
+    }
+  }
+
+  /**
    *
    */
   static defineSchema () {
@@ -36,6 +47,62 @@ export default class AOVCommunityModel extends AOVActorBaseModel {
               }
             }),
             value: new fields.NumberField({ nullable: false, initial: 60 })
+          }),
+          communityPassion: new fields.ArrayField(
+            new fields.SchemaField({
+              itemId: new fields.StringField({
+                validate: value => {
+                  if (!foundry.data.validators.isValidId(value)) {
+                    throw new Error('must be a valid 16-character alphanumeric ID')
+                  }
+                }
+              }),
+              value: new fields.NumberField({ nullable: false, initial: 80 }),
+              targetType: new fields.StringField({
+                choices: AOVCommunityModel.communityPassionTargetTypes,
+                initial: 'name'
+              }),
+              targetName: new fields.StringField({ }),
+              targetMember: new fields.NumberField({ nullable: false, initial: 0 }),
+              targetUuid: new fields.DocumentUUIDField({
+                blank: true,
+                type: 'Actor'
+              })
+            }),
+            {
+              initial: [{
+                itemId: '',
+                value: 80,
+                targetType: AOVCommunityModel.communityPassionTargetTypes.NAME,
+                targetName: '',
+                targetMember: 0,
+                targetUuid: ''
+              },{
+                itemId: '',
+                value: 60,
+                targetType: AOVCommunityModel.communityPassionTargetTypes.NAME,
+                targetName: '',
+                targetMember: 0,
+                targetUuid: ''
+              },{
+                itemId: '',
+                value: 80,
+                targetType: AOVCommunityModel.communityPassionTargetTypes.NAME,
+                targetName: '',
+                targetMember: 0,
+                targetUuid: ''
+              }]
+            }
+          ),
+          motivationPassion: new fields.SchemaField({
+            itemId: new fields.StringField({
+              validate: value => {
+                if (!foundry.data.validators.isValidId(value)) {
+                  throw new Error('must be a valid 16-character alphanumeric ID')
+                }
+              }
+            }),
+            value: new fields.NumberField({ nullable: false, initial: 90 })
           })
         })
       )
@@ -61,6 +128,9 @@ export default class AOVCommunityModel extends AOVActorBaseModel {
     const nicknameRollTableUuid = 'Compendium.cha-aov-fvtt-en-companion.companion-rolltables.RollTable.GFy8boOXXzS9ZDjZ'
     const distinguishingFeatureRollTableUuid = 'Compendium.cha-aov-fvtt-en-companion.companion-rolltables.RollTable.uv69M9O2WpLepRfP'
     const personalityRollTableUuid = 'Compendium.cha-aov-fvtt-en-companion.companion-rolltables.RollTable.Udje86x1PgCLINAX'
+    const passionRollTableUuid = 'Compendium.cha-aov-fvtt-en-companion.companion-rolltables.RollTable.SzWTCf2KJxFs074J'
+    const passionSpecialRollTableUuid = 'Compendium.cha-aov-fvtt-en-companion.companion-rolltables.RollTable.CEAMyOy5H5LvHFy6'
+    const motivationRollTableUuid = 'Compendium.cha-aov-fvtt-en-companion.companion-rolltables.RollTable.b1Q6vplUg6lr6GVJ'
     if (fresh) {
       const items = []
       for (const member of this.members) {
@@ -76,6 +146,7 @@ export default class AOVCommunityModel extends AOVActorBaseModel {
       }
     }
     if (fresh || this.members.length === 0) {
+      const characterUuids = game.actors.filter(doc => doc.type === 'character').map(doc => doc.uuid)
       const skills = (await game.aov.categories).filter(doc => doc.type === 'skill')
       const skillLookup = skills.reduce((c, doc) => {
         if ((doc.flags?.aov?.cidFlag?.id ?? '').length > 0) {
@@ -91,10 +162,13 @@ export default class AOVCommunityModel extends AOVActorBaseModel {
       const nicknameRollTable = await fromUuid(nicknameRollTableUuid)
       const distinguishingFeatureRollTable = await fromUuid(distinguishingFeatureRollTableUuid)
       const personalityRollTable = await fromUuid(personalityRollTableUuid)
+      const passionRollTable = await fromUuid(passionRollTableUuid)
+      const passionSpecialRollTable = await fromUuid(passionSpecialRollTableUuid)
+      const motivationRollTable = await fromUuid(motivationRollTableUuid)
       const existingIds = new Set(this.parent.items.map(doc => doc.id))
       const items = []
       const missingSkills = new Set()
-      for (let i = 0; i < 9; i++) {
+      for (let memberNumber = 1; memberNumber <= 9; memberNumber++) {
         const genderResult = await genderRollTable.roll()
         rolls.push(genderResult.roll)
         const ageRoll = await new Roll('1D6rr1+1D10').roll()
@@ -176,6 +250,88 @@ export default class AOVCommunityModel extends AOVActorBaseModel {
         } else {
           missingSkills.add(otherSkillKey)
         }
+        let hasSpecial = false
+        const communityPassion = []
+        for (const index in this.schema.getField('members').element.getField('communityPassion').initial) {
+          const passion = this.schema.getField('members').element.getField('communityPassion').initial[index]
+          const passionRollTableResult1 = await passionRollTable.roll()
+          let newId
+          let tries = 10
+          do {
+            newId = foundry.utils.randomID()
+            tries--
+            if (existingIds.has(newId)) {
+              newId = ''
+            }
+          } while (tries > 0 && newId === '')
+          if (newId !== '') {
+            items.push({
+              _id: newId,
+              type: 'skill',
+              name: passionRollTableResult1.results.map(r => r.name).join(' - '),
+              system: {
+                base: passion.value,
+                category: 'com',
+                common: false
+              }
+            })
+            existingIds.add(newId)
+            const row = {
+              itemId: newId,
+              value: passion.value,
+              targetType: AOVCommunityModel.communityPassionTargetTypes.NAME,
+              targetName: '',
+              targetMember: 0,
+              targetUuid: ''
+            }
+            if (index.toString() === '2' && characterUuids.length > 0) {
+              row.targetType = AOVCommunityModel.communityPassionTargetTypes.UUID
+              row.targetUuid = characterUuids[(await new Roll('1D' + characterUuids.length).roll()).total - 1]
+            } else {
+              const roll = await new Roll('1D10' + (hasSpecial ? 'rr' + memberNumber + 'rr10' : '')).roll()
+              if ([memberNumber, 10].includes(roll.total)) {
+                hasSpecial = true
+                const passionSpecialResult = await passionSpecialRollTable.roll()
+                rolls.push(passionSpecialResult.roll)
+                const nameTable = await fromUuid(nameRollTableUuids[(await new Roll('1D' + nameRollTableUuids.length).roll()).total - 1])
+                const nameTableResult = await nameTable.roll()
+                rolls.push(nameTableResult.roll)
+                row.targetType = AOVCommunityModel.communityPassionTargetTypes.NAME
+                row.targetName = (nameTableResult.results[0]?.name ?? '') + ' ' + (passionSpecialResult.results[0]?.name ?? '')
+              } else {
+                row.targetType = AOVCommunityModel.communityPassionTargetTypes.MEMBER
+                row.targetMember = roll.total - 1
+              }
+            }
+            communityPassion.push(row)
+            rolls.push(passionRollTableResult1.roll)
+          }
+        }
+        const motivationPassionSkillInitial = this.schema.getField('members').element.getField('motivationPassion').getField('value').initial
+        const motivationRollTableResult = await motivationRollTable.roll()
+        rolls.push(motivationRollTableResult.roll)
+        let motivationPassionSkillId
+        tries = 10
+        do {
+          motivationPassionSkillId = foundry.utils.randomID()
+          tries--
+          if (existingIds.has(motivationPassionSkillId)) {
+            motivationPassionSkillId = ''
+          }
+        } while (tries > 0 && motivationPassionSkillId === '')
+        if (motivationPassionSkillId !== '') {
+          items.push({
+            _id: motivationPassionSkillId,
+            type: 'skill',
+            name: motivationRollTableResult.results.map(r => r.name).join(' - '),
+            system: {
+              base: motivationPassionSkillInitial,
+              category: 'com',
+              common: false
+            }
+          })
+          existingIds.add(motivationPassionSkillId)
+        }
         const member = {
           gender: genderResult.results[0]?.name ?? '',
           age: ageRoll.dice.reduce((c, d) => {
@@ -201,6 +357,11 @@ export default class AOVCommunityModel extends AOVActorBaseModel {
           otherSkill: {
             itemId: otherSkillId,
             value: otherSkillInitial
+          },
+          communityPassion,
+          motivationPassion: {
+            itemId: motivationPassionSkillId,
+            value: motivationPassionSkillInitial
           }
         }
         members.push(member)

@@ -1,4 +1,5 @@
 import { AoVActorSheet } from './base-actor-sheet.mjs'
+import AOVCommunityModel from '../data/actor-community-model.mjs'
 import { AOVRollType } from '../../apps/roll-types.mjs'
 
 export class AoVCommunitySheet extends AoVActorSheet {
@@ -74,6 +75,47 @@ export class AoVCommunitySheet extends AoVActorSheet {
             } else {
               parsedMember.otherSkill.modified = false
               parsedMember.otherSkill.missing = true
+            }
+          }
+          if (parsedMember.motivationPassion.itemId.length > 0) {
+            const item = context.actor.items.get(parsedMember.motivationPassion.itemId)
+            if (item) {
+              parsedMember.motivationPassion.name = item.name
+              parsedMember.motivationPassion.value = item.system.total
+              parsedMember.motivationPassion.modified = (item.system.effects !== 0)
+              parsedMember.motivationPassion.missing = false
+            } else {
+              parsedMember.motivationPassion.modified = false
+              parsedMember.motivationPassion.missing = true
+            }
+          }
+          for (const index in parsedMember.communityPassion) {
+            const item = context.actor.items.get(parsedMember.communityPassion[index].itemId)
+            if (item) {
+              parsedMember.communityPassion[index].name = item.name
+              parsedMember.communityPassion[index].value = item.system.total
+              parsedMember.communityPassion[index].modified = (item.system.effects !== 0)
+              parsedMember.communityPassion[index].missing = false
+            } else {
+              parsedMember.communityPassion[index].modified = false
+              parsedMember.communityPassion[index].missing = true
+            }
+            switch (parsedMember.communityPassion[index].targetType) {
+              case AOVCommunityModel.communityPassionTargetTypes.NAME:
+                parsedMember.communityPassion[index].target = parsedMember.communityPassion[index].targetName
+                parsedMember.communityPassion[index].icon = 'fa-regular fa-user'
+                break
+              case AOVCommunityModel.communityPassionTargetTypes.MEMBER:
+                parsedMember.communityPassion[index].target = context.actor.system.members[parsedMember.communityPassion[index].targetMember]?.name ?? ''
+                parsedMember.communityPassion[index].icon = 'fa-solid fa-users'
+              break
+              case AOVCommunityModel.communityPassionTargetTypes.UUID:
+                {
+                  const actor = await fromUuid(parsedMember.communityPassion[index].targetUuid)
+                  parsedMember.communityPassion[index].target = actor?.name ?? ''
+                  parsedMember.communityPassion[index].icon = 'fa-solid fa-user'
+                }
+                break
             }
           }
           context.members.push(parsedMember)
