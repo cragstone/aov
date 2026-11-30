@@ -1,4 +1,5 @@
 import { AoVActorSheet } from './base-actor-sheet.mjs'
+import { AOVRollType } from '../../apps/roll-types.mjs'
 
 export class AoVCommunitySheet extends AoVActorSheet {
   static DEFAULT_OPTIONS = {
@@ -9,9 +10,9 @@ export class AoVCommunitySheet extends AoVActorSheet {
     },
     actions: {
       randomStats: this.#randomStats,
-      rollPrimarySkill: this.#rollPrimarySkill,
-      rollSecondarySkill: this.#rollSecondarySkill,
-      scrollMember: this.#scrollMember
+      rollSkill: this.#rollSkill,
+      scrollMember: this.#scrollMember,
+      viewDoc: this.#viewDoc
     }
   }
 
@@ -48,11 +49,38 @@ export class AoVCommunitySheet extends AoVActorSheet {
     switch (partId) {
       case 'details':
         context.tab = context.tabs[partId]
+        context.members = []
+        for (const member of context.actor.system.members) {
+          const parsedMember = foundry.utils.duplicate(member)
+          if (parsedMember.bestSkill.itemId.length > 0) {
+            const item = context.actor.items.get(parsedMember.bestSkill.itemId)
+            if (item) {
+              parsedMember.bestSkill.name = item.name
+              // TODO find where total is set
+              parsedMember.bestSkill.value = item.system.base
+              parsedMember.bestSkill.missing = false
+            } else {
+              parsedMember.bestSkill.missing = true
+            }
+          }
+          if (parsedMember.otherSkill.itemId.length > 0) {
+            const item = context.actor.items.get(parsedMember.otherSkill.itemId)
+            if (item) {
+              parsedMember.otherSkill.name = item.name
+              // TODO find where total is set
+              parsedMember.otherSkill.value = item.system.base
+              parsedMember.otherSkill.missing = false
+            } else {
+              parsedMember.otherSkill.missing = true
+            }
+          }
+          context.members.push(parsedMember)
+        }
         break
       case 'description':
         context.tab = context.tabs[partId]
         context.enrichedDescription = await foundry.applications.ux.TextEditor.implementation.enrichHTML(
-          this.actor.system.description,
+          this.document.system.description,
           {
             async: true,
             secrets: this.document.isOwner
@@ -62,7 +90,7 @@ export class AoVCommunitySheet extends AoVActorSheet {
       case 'gmTab':
         context.tab = context.tabs[partId]
         context.enrichedGMNotes = await foundry.applications.ux.TextEditor.implementation.enrichHTML(
-          this.actor.system.gmNotes,
+          this.document.system.gmNotes,
           {
             async: true,
             secrets: this.document.isOwner
@@ -126,12 +154,89 @@ export class AoVCommunitySheet extends AoVActorSheet {
   }
 
   /**
-   *
-   * @param event
-   * @param target
+   * @inheritdoc
+   * @param {ApplicationRenderContext} context
+   * @param {RenderOptions} options
+   * @returns {Promise<void>}
    */
-  static async #randomStats (event, target) {
-    this.actor.system.createRandomMembers()
+  async _onRender (context, options) {
+    await super._onRender(context, options)
+
+    this.element.querySelectorAll('.member-list .single-member input.percent-number').forEach((element) => element.addEventListener('change', async (event) => {
+      const member = event.target.closest('div[data-member-offset]').dataset.memberOffset
+      const key = event.target.closest('div[data-item-id]').dataset.key
+      const value = Number(event.target.value)
+      if (typeof member !== 'undefined' && typeof key !== 'undefined' && !isNaN(value)) {
+        const members = foundry.utils.duplicate(this.document.system.members)
+        if (typeof members[member][key] !== 'undefined') {
+          members[member][key].value = value
+          if ((members[member][key].itemId ?? '').length > 0) {
+            const doc = this.document.items.get(members[member][key].itemId)
+            if (doc) {
+              await doc.update({ 'system.base': value })
+            }
+          }
+          await this.document.update({ 'system.members': members })
+        }
+      }
+    }))
+
+    new foundry.applications.ux.DragDrop({
+      dropSelector: '.community-skill-block',
+      permissions: {
+        drop: this.isEditable
+      },
+      callbacks: {
+        drop: this.#onDrop.bind(this)
+      }
+    }).bind(this.element)
+  }
+
+  /**
+   * @inheritdoc
+   * @param {SubmitEvent|null} event
+   * @param {HTMLFormElement} form
+   * @param {FormDataExtended} formData
+   * @returns {object}
+   */
+  _processFormData (event, form, formData) {
+    const object = super._processFormData(event, form, formData)
+    if (typeof object.system?.members !== 'undefined') {
+      object.system.members = foundry.utils.mergeObject(foundry.utils.duplicate(this.document.system.members), object.system.members)
+    }
+    return object
+  }
+
+  /**
+   * Handle Drop
+   * @param {Event} event
+   */
+  async #onDrop (event) {
+    const dataString = event.dataTransfer.getData('text/plain')
+    const data = JSON.parse(dataString)
+    const member = event.target.closest('div[data-member-offset]').dataset.memberOffset
+    const key = event.target.closest('div[data-item-id]').dataset.key
+    if (typeof member !== 'undefined' && typeof key !== 'undefined' && data?.type === 'Item' && typeof data?.uuid === 'string') {
+      const item = await fromUuid(data.uuid)
+      const members = foundry.utils.duplicate(this.document.system.members)
+      if (item?.type === 'skill' && typeof members[member][key] !== 'undefined') {
+        if (members[member][key].itemId !== '') {
+          const doc = this.document.items.get(members[member][key].itemId)
+          if (doc) {
+            await this.document.deleteEmbeddedDocuments('Item', [members[member][key].itemId])
+          }
+        }
+        const newSkill = foundry.utils.duplicate(item)
+        foundry.utils.setProperty(newSkill, 'system.base', this.document.system.schema.getField('members').element.getField(key).getField('value').initial)
+        const newItems = await this.document.createEmbeddedDocuments('Item', [newSkill])
+        if (typeof newItems[0]?._id !== 'undefined') {
+          members[member][key].itemId = newItems[0]?._id
+        } else {
+          members[member][key].itemId = ''
+        }
+        await this.document.update({ 'system.members': members })
+      }
+    }
   }
 
   /**
@@ -139,15 +244,26 @@ export class AoVCommunitySheet extends AoVActorSheet {
    * @param event
    * @param target
    */
-  static async #rollPrimarySkill (event, target) {
-  }  
+  static async #randomStats (event, target) {
+    this.document.system.createRandomMembers()
+  }
 
   /**
    *
    * @param event
    * @param target
    */
-  static async #rollSecondarySkill (event, target) {
+  static async #rollSkill (event, target) {
+    const member = event.target.closest('div[data-member-offset]').dataset.memberOffset
+    const skillId = target.closest('div[data-item-id]')?.dataset.itemId ?? ''
+    if (typeof member !== 'undefined' && skillId.length > 0 && typeof this.document.system.members[member] !== 'undefined') {
+      const detail = {
+        property: 'skill',
+        skillId,
+        alias: this.document.system.members[member]?.name
+      }
+      await AOVRollType._onDetermineCheck(event, detail, this.document)
+    }
   }  
 
   /**
@@ -160,5 +276,20 @@ export class AoVCommunitySheet extends AoVActorSheet {
     if (typeof memberOffset !== 'undefined') {
       target.closest('.member-group').querySelector('div.single-member[data-member-offset="' + memberOffset + '"]')?.scrollIntoView({ inline: 'center' })
     }
-  }  
-}
+  }
+
+  /**
+   *
+   * @param event
+   * @param target
+   */
+  static async #viewDoc (event, target) {
+    const element = target.closest('div[data-item-id]')
+    if (element) {
+      const doc = this.document.items.get(element.dataset.itemId)
+      if (doc) {
+        doc.sheet.render(true)
+      }
+    }
+  }
+}      

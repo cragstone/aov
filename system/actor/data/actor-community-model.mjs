@@ -18,11 +18,23 @@ export default class AOVCommunityModel extends AOVActorBaseModel {
           distinguishingFeature: new fields.StringField({ }),
           personality: new fields.StringField({ }),
           bestSkill: new fields.SchemaField({
-            name: new fields.StringField({ }),
+            itemId: new fields.StringField({
+              validate: value => {
+                if (!foundry.data.validators.isValidId(value)) {
+                  throw new Error('must be a valid 16-character alphanumeric ID')
+                }
+              }
+            }),
             value: new fields.NumberField({ nullable: false, initial: 80 })
           }),
           otherSkill: new fields.SchemaField({
-            name: new fields.StringField({ }),
+            itemId: new fields.StringField({
+              validate: value => {
+                if (!foundry.data.validators.isValidId(value)) {
+                  throw new Error('must be a valid 16-character alphanumeric ID')
+                }
+              }
+            }),
             value: new fields.NumberField({ nullable: false, initial: 60 })
           })
         })
@@ -49,7 +61,29 @@ export default class AOVCommunityModel extends AOVActorBaseModel {
     const nicknameRollTableUuid = 'Compendium.cha-aov-fvtt-en-companion.companion-rolltables.RollTable.GFy8boOXXzS9ZDjZ'
     const distinguishingFeatureRollTableUuid = 'Compendium.cha-aov-fvtt-en-companion.companion-rolltables.RollTable.uv69M9O2WpLepRfP'
     const personalityRollTableUuid = 'Compendium.cha-aov-fvtt-en-companion.companion-rolltables.RollTable.Udje86x1PgCLINAX'
+    if (fresh) {
+      const items = []
+      for (const member of this.members) {
+        if (member.bestSkill.itemId !== '') {
+          items.push(member.bestSkill.itemId)
+        }
+        if (member.otherSkill.itemId !== '') {
+          items.push(member.otherSkill.itemId)
+        }
+      }
+      if (items.length > 0) {
+        await this.parent.deleteEmbeddedDocuments('Item', items)
+      }
+    }
     if (fresh || this.members.length === 0) {
+      const skills = (await game.aov.categories).filter(doc => doc.type === 'skill')
+      const skillLookup = skills.reduce((c, doc) => {
+        if ((doc.flags?.aov?.cidFlag?.id ?? '').length > 0) {
+          c[doc.flags.aov.cidFlag.id] = doc._id
+        }
+        c[doc.name] = doc._id
+        return c
+      }, {})
       const rolls = []
       const members = []
       const genderRollTable = await fromUuid(genderRollTableUuid)
@@ -57,6 +91,9 @@ export default class AOVCommunityModel extends AOVActorBaseModel {
       const nicknameRollTable = await fromUuid(nicknameRollTableUuid)
       const distinguishingFeatureRollTable = await fromUuid(distinguishingFeatureRollTableUuid)
       const personalityRollTable = await fromUuid(personalityRollTableUuid)
+      const existingIds = new Set(this.parent.items.map(doc => doc.id))
+      const items = []
+      const missingSkills = new Set()
       for (let i = 0; i < 9; i++) {
         const genderResult = await genderRollTable.roll()
         rolls.push(genderResult.roll)
@@ -85,6 +122,60 @@ export default class AOVCommunityModel extends AOVActorBaseModel {
             personalityRollTableResult2 = false
           }
         } while (tries > 0 && personalityRollTableResult2 === false)
+        const bestSkillKey = personalityRollTableResult1.results[1]?.name ?? ''
+        const otherSkillKey = personalityRollTableResult2.results[1]?.name ?? ''
+        let bestSkillId = skillLookup[bestSkillKey] ?? ''
+        let otherSkillId = skillLookup[otherSkillKey] ?? ''
+        const bestSkillItem = skills.find(doc => doc._id === bestSkillId)
+        const otherSkillItem = skills.find(doc => doc._id === otherSkillId)
+        const bestSkillInitial = this.schema.getField('members').element.getField('bestSkill').getField('value').initial
+        const otherSkillInitial = this.schema.getField('members').element.getField('otherSkill').getField('value').initial
+        if (bestSkillItem) {
+          const newSkill = foundry.utils.duplicate(bestSkillItem)
+          foundry.utils.setProperty(newSkill, 'system.base', bestSkillInitial)
+          let newId
+          let tries = 10
+          do {
+            newId = foundry.utils.randomID()
+            tries--
+            if (existingIds.has(newId)) {
+              newId = ''
+            }
+          } while (tries > 0 && newId === '')
+          if (newId !== '') {
+            bestSkillId = newId
+            foundry.utils.setProperty(newSkill, '_id', newId)
+            existingIds.add(newId)
+            items.push(newSkill)
+          } else {
+            missingSkills.add(bestSkillKey)
+          }
+        } else {
+          missingSkills.add(bestSkillKey)
+        }
+        if (otherSkillItem) {
+          const newSkill = foundry.utils.duplicate(otherSkillItem)
+          foundry.utils.setProperty(newSkill, 'system.base', otherSkillInitial)
+          let newId
+          let tries = 10
+          do {
+            newId = foundry.utils.randomID()
+            tries--
+            if (existingIds.has(newId)) {
+              newId = ''
+            }
+          } while (tries > 0 && newId === '')
+          if (newId !== '') {
+            otherSkillId = newId
+            foundry.utils.setProperty(newSkill, '_id', newId)
+            existingIds.add(newId)
+            items.push(newSkill)
+          } else {
+            missingSkills.add(otherSkillKey)
+          }
+        } else {
+          missingSkills.add(otherSkillKey)
+        }
         const member = {
           gender: genderResult.results[0]?.name ?? '',
           age: ageRoll.dice.reduce((c, d) => {
@@ -104,17 +195,22 @@ export default class AOVCommunityModel extends AOVActorBaseModel {
           distinguishingFeature: distinguishingFeatureResult.results[0]?.name ?? '',
           personality: personalityRollTableResult1.results[0]?.name ?? '',
           bestSkill: {
-            name: personalityRollTableResult1.results[1]?.name ?? '',
-            value: 80
+            itemId: bestSkillId,
+            value: bestSkillInitial
           },
           otherSkill: {
-            name: personalityRollTableResult2.results[1]?.name ?? '',
-            value: 60
+            itemId: otherSkillId,
+            value: otherSkillInitial
           }
         }
         members.push(member)
       }
-      this.parent.update({'system.members': members })
+      await this.parent.update({'system.members': members })
+      await this.parent.createEmbeddedDocuments('Item', items, { keepId: true })
+      if (missingSkills.size > 0) {
+        // TODO deal with missing skills
+        ui.notifications.warn([...missingSkills].join(', '))
+      }
     } else {
       ui.notifications.warn('AOV.ErrorMsg.cantTransfer');
     }

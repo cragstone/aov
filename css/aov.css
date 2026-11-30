@@ -87,6 +87,9 @@ body.theme-light.application .aov,
   --aov-chat-success: rgb(8, 111, 94);
   --aov-chat-fail: rgb(163, 16, 8);
   --aov-chat-other: rgb(237, 181, 37);
+  --fixed-input-background-color: rgba(0, 0, 0, 0.1);
+  --fixed-input-border-color: var(--color-dark-6);
+  --fixed-input-text-color: var(--color-dark-2);
 }
 
 
@@ -128,7 +131,10 @@ body.theme-dark.application .aov,
   --aov-chat-success: rgb(26, 173, 149);
   --aov-chat-fail: rgb(255, 51, 40);
   --aov-chat-other: rgb(237, 181, 37);
-  --icon-img-filter: none;  
+  --icon-img-filter: none;
+  --fixed-input-background-color: var(--color-cool-4);
+  --fixed-input-border-color: transparent;
+  --fixed-input-text-color: var(--color-light-3);
 }
 
 

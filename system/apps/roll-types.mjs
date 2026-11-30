@@ -80,7 +80,8 @@ export class AOVRollType {
       token: actor.token,
       characteristic,
       skillId,
-      origID: game.user._id
+      origID: game.user._id,
+      alias: detail.alias
     })
   }
 }

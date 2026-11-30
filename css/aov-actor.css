@@ -753,6 +753,16 @@ nav.aov.characterSmall.tabs [data-tab]{
           .flexrow {
             column-gap: 1rem;
 
+            div.community-skill-block {
+              height: var(--input-height);
+              line-height: var(--input-height);
+              padding: 0 0.5rem;
+              background: var(--fixed-input-background-color);
+              border: 1px solid var(--fixed-input-border-color);
+              border-radius: 4px;
+              color: var(--fixed-input-text-color);
+            }
+
             input.percent-number {
               flex: 0 0 3rem;
             }

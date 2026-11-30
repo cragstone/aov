@@ -89,7 +89,7 @@ export class AOVCheck {
       chatTemplate: 'systems/aov/templates/chat/roll-result.hbs',
       state: options.state ?? 'open',
       wait: false,
-      particName,
+      particName: options.alias ?? particName,
       particId,
       particType,
       actorType,
@@ -509,7 +509,8 @@ export class AOVCheck {
             'AOV.resultLevel.' + config.resultLevel
           ),
           userID: config.userID,
-          origID: config.origID
+          origID: config.origID,
+          alias: config.alias
         }
       ]
     }
