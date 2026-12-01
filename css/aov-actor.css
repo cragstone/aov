@@ -721,59 +721,59 @@ nav.aov.characterSmall.tabs [data-tab]{
   background-repeat: no-repeat;
   background-size: cover;
 
-  section.community.tab.details {
+  div.community-interact-block {
+    height: var(--input-height);
+    line-height: var(--input-height);
+    padding: 0 0.5rem;
+    background: var(--fixed-input-background-color);
+    border: 1px solid var(--fixed-input-border-color);
+    border-radius: 4px;
+    color: var(--fixed-input-text-color);
     overflow: hidden;
+    white-space: nowrap;
+    text-overflow:ellipsis;
+  }
 
-    .member-group {
-      align-items: stretch;
-      overflow: hidden;
-      flex: 1;
-      flex-wrap: nowrap;
+  .not-allowed {
+    cursor: not-allowed;
+  }
 
-      .member-names {
-        flex: 0.5;
-        overflow-y: auto;
+  section.community.tab.setup {
+    .community-row {
+      margin: 2px 0 15px;
 
-        a {
-          text-overflow: ellipsis;
-          overflow: hidden;
-          white-space: nowrap;
+      .centre button {
+        justify-self: center;
+      }
+
+      .double-value {
+        flex: 2;
+      }
+    }
+  }
+
+  section.community.tab.details {
+    .community-row {
+      margin: 2px 0 6px;
+      column-gap: 0.25rem;
+
+      > div.bold {
+        flex: 0.7;
+
+        &.single {
+          flex: 0.255;
         }
       }
 
-      .member-list {
-        overflow-y: scroll;
+      > div.roller {
+        column-gap: 0.25rem;
 
-        .single-member {
-          margin-bottom: 2rem;
-          padding: 10px;
-          border: 1px solid var(--aov-primary-font-colour);
-          border-radius: 4px;
+        input.percent-number {
+          flex: 0 0 3rem;
+        }
 
-          .flexrow {
-            column-gap: 1rem;
-
-            div.community-skill-block {
-              height: var(--input-height);
-              line-height: var(--input-height);
-              padding: 0 0.5rem;
-              background: var(--fixed-input-background-color);
-              border: 1px solid var(--fixed-input-border-color);
-              border-radius: 4px;
-              color: var(--fixed-input-text-color);
-              overflow: hidden;
-              white-space: nowrap;
-              text-overflow:ellipsis;              
-            }
-
-            input.percent-number {
-              flex: 0 0 3rem;
-            }
-
-            a.secIcon {
-              flex: 0 0 auto;
-            }
-          }
+        a.secIcon {
+          flex: 0 0 auto;
         }
       }
     }

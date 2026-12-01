@@ -1,77 +1,90 @@
-<section class="community tab details draggable {{tab.cssClass}} flexcol" data-group="primary" data-tab="details">
-    <div class="member-group flexrow">
-        <div class="member-names flexcol">
-            {{#each members as |member offset|}}
-                <a data-action="scrollMember" data-member-offset="{{offset}}">#{{counter offset}} {{member.name}}</a>
-            {{/each}}
-        </div>
-        <div class="member-list flexcol">
-            {{#each members as |member offset|}}
-                <div class="single-member" data-member-offset="{{offset}}">
-                    <div class="new-row bold">{{localize 'AOV.gender'}}</div>
-                    <div class="centre"><input class="centre" name='system.members.{{offset}}.gender' type="text" value="{{member.gender}}"/></div>
-                    <div class="new-row">&nbsp</div>
+<section class="community tab details draggable {{tab.cssClass}} scrollable" data-group="primary" data-tab="{{tab.id}}">
+    <div class="community-row flexrow">
+        <div class="bold single">{{localize 'AOV.name'}}</div>
+        <div class="centre"><input class="centre" name='system.members.{{index}}.name' type="text" value="{{name}}"/></div>
+    </div>
 
-                    <div class="new-row bold">{{localize 'AOV.age'}}</div>
-                    <div class="centre"><input class="centre" name='system.members.{{offset}}.age' type="number" value="{{member.age}}"/></div>
-                    <div class="new-row">&nbsp</div>
+    <div class="community-row flexrow">
+        <div class="bold">{{localize 'AOV.gender'}}</div>
+        <div class="centre"><input class="centre" name="system.members.{{index}}.gender" type="text" value="{{gender}}"/></div>
 
-                    <div class="new-row bold">{{localize 'AOV.status'}}</div>
-                    <div class="centre"><input class="centre" name='system.members.{{offset}}.status' type="text" value="{{member.status}}"/></div>
-                    <div class="new-row">&nbsp</div>
+        <div class="bold">{{localize 'AOV.age'}}</div>
+        <div class="centre"><input class="centre" name="system.members.{{index}}.age" type="text" value="{{age}}"/></div>
+    </div>
 
-                    <div class="new-row bold">{{localize 'AOV.name'}}</div>
-                    <div class="centre"><input class="centre" name='system.members.{{offset}}.name' type="text" value="{{member.name}}"/></div>
-                    <div class="new-row">&nbsp</div>
+    <div class="community-row flexrow">
+        <div class="bold">{{localize 'AOV.status'}}</div>
+        <div class="centre"><input class="centre" name="system.members.{{index}}.status" type="text" value="{{status}}"/></div>
 
-                    <div class="new-row bold">{{localize 'AOV.nickname'}}</div>
-                    <div class="centre"><input class="centre" name='system.members.{{offset}}.nickname' type="text" value="{{member.nickname}}"/></div>
-                    <div class="new-row">&nbsp</div>
+        <div class="bold">{{localize 'AOV.nickname'}}</div>
+        <div class="centre"><input class="centre" name="system.members.{{index}}.nickname" type="text" value="{{nickname}}"/></div>
+    </div>
 
-                    <div class="new-row bold">{{localize 'AOV.distinguishingFeature'}}</div>
-                    <div class="centre"><input class="centre" name='system.members.{{offset}}.distinguishingFeature' type="text" value="{{member.distinguishingFeature}}"/></div>
-                    <div class="new-row">&nbsp</div>
+    <div class="community-row flexrow">
+        <div class="bold">{{localize 'AOV.distinguishingFeature'}}</div>
+        <div class="centre"><input class="centre" name="system.members.{{index}}.distinguishingFeature" type="text" value="{{distinguishingFeature}}"/></div>
 
-                    <div class="new-row bold">{{localize 'AOV.persTypeAbbr'}}</div>
-                    <div class="centre"><input class="centre" name='system.members.{{offset}}.personality' type="text" value="{{member.personality}}"/></div>
-                    <div class="new-row">&nbsp</div>
+        <div class="bold">{{localize 'AOV.persTypeAbbr'}}</div>
+        <div class="centre"><input class="centre" name="system.members.{{index}}.personality" type="text" value="{{personality}}"/></div>
+    </div>
 
-                    <div class="new-row bold">{{localize 'AOV.community.PrimarySkill'}}</div>
-                    <div class="centre flexrow" data-item-id="{{member.bestSkill.itemId}}" data-key="bestSkill">
-                        <div class="community-skill-block" data-action="viewDoc">{{member.bestSkill.name}}</div>
-                        <input class="centre percent-number" type="number" value="{{member.bestSkill.value}}" {{#if member.otherSkill.modified}} disabled{{/if}}/>
-                        <a class="secIcon" data-tooltip="{{ localize 'AOV.TokenCreationRoll.SkillRoll'}}" data-action="rollSkill"><i class="largeIcon fas fa-dice"></i></a>
-                    </div>
-                    <div class="new-row">&nbsp</div>
-
-                    <div class="new-row bold">{{localize 'AOV.community.SecondarySkill'}}</div>
-                    <div class="centre flexrow" data-item-id="{{member.otherSkill.itemId}}" data-key="otherSkill">
-                        <div class="community-skill-block" data-action="viewDoc">{{member.otherSkill.name}}</div>
-                        <input class="centre percent-number" type="number" value="{{member.otherSkill.value}}" {{#if member.otherSkill.modified}} disabled{{/if}}/>
-                        <a class="secIcon" data-tooltip="{{ localize 'AOV.TokenCreationRoll.SkillRoll'}}" data-action="rollSkill"><i class="largeIcon fas fa-dice"></i></a>
-                    </div>
-
-                    {{#each member.communityPassion as |passion index|}}
-                        <div class="new-row">&nbsp</div>
-                        <div class="new-row bold">{{localize 'AOV.community.CommunityPassion'}}</div>
-                        <div class="centre flexrow" data-item-id="{{passion.itemId}}" data-key="bestSkill">
-                            <div class="community-skill-block" data-action="viewDoc">{{passion.name}}</div>
-                            <input class="centre percent-number" type="number" value="{{passion.value}}" {{#if passion.modified}} disabled{{/if}}/>
-                            <a class="secIcon" data-tooltip="{{ localize 'AOV.TokenCreationRoll.SkillRoll'}}" data-action="rollSkill"><i class="largeIcon fas fa-dice"></i></a>
-                        </div>
-                        <div class="centre flexrow"><div class="community-skill-block"><i class="{{passion.icon}}"></i> {{passion.target}}</div></div>
-                    {{/each}}
-
-                    <div class="new-row">&nbsp</div>
-                    <div class="new-row bold">{{localize 'AOV.community.MotivationPassion'}}</div>
-                    <div class="centre flexrow" data-item-id="{{member.motivationPassion.itemId}}" data-key="motivationPassion">
-                        <div class="community-skill-block" data-action="viewDoc">{{member.motivationPassion.name}}</div>
-                        <input class="centre percent-number" type="number" value="{{member.motivationPassion.value}}" {{#if member.motivationPassion.modified}} disabled{{/if}}/>
-                        <a class="secIcon" data-tooltip="{{ localize 'AOV.TokenCreationRoll.SkillRoll'}}" data-action="rollSkill"><i class="largeIcon fas fa-dice"></i></a>
-                    </div>
-
-                </div>
-            {{/each}}
+    <div class="community-row flexrow">
+        <div class="bold single">{{localize 'AOV.community.PrimarySkill'}}</div>
+        <div class="centre roller flexrow" data-item-id="{{bestSkill.itemId}}" data-key="bestSkill">
+            <div class="community-interact-block droppable-member item-view" data-action="viewDoc" data-type="Item" data-item-type="skill">{{bestSkill.name}}</div>
+            <input class="centre percent-number" type="number" value="{{bestSkill.value}}" {{#if bestSkill.modified}} disabled{{/if}}/>
+            <a class="secIcon" data-tooltip="{{localize 'AOV.TokenCreationRoll.SkillRoll'}}" data-action="rollSkill"><i class="largeIcon fas fa-dice"></i></a>
         </div>
     </div>
+
+    <div class="community-row flexrow">
+        <div class="bold single">{{localize 'AOV.community.SecondarySkill'}}</div>
+        <div class="centre roller flexrow" data-item-id="{{otherSkill.itemId}}" data-key="otherSkill">
+            <div class="community-interact-block droppable-member item-view" data-action="viewDoc" data-type="Item" data-item-type="skill">{{otherSkill.name}}</div>
+            <input class="centre percent-number" type="number" value="{{otherSkill.value}}" {{#if otherSkill.modified}} disabled{{/if}}/>
+            <a class="secIcon" data-tooltip="{{localize 'AOV.TokenCreationRoll.SkillRoll'}}" data-action="rollSkill"><i class="largeIcon fas fa-dice"></i></a>
+        </div>
+    </div>
+
+    {{#each communityPassion as |passion index2|}}
+        <div class="community-row flexrow">
+            <div class="bold single">{{localize 'AOV.community.CommunityPassion'}}</div>
+            <div class="centre roller flexrow" data-item-id="{{passion.itemId}}" data-key="communityPassion.{{index2}}">
+                <div class="community-interact-block droppable-member item-view" data-action="viewDoc" data-type="Item" data-item-type="passion">{{passion.name}}</div>
+                <input class="centre percent-number" type="number" value="{{passion.value}}" {{#if passion.modified}} disabled{{/if}}/>
+                <a class="secIcon" data-tooltip="{{localize 'AOV.TokenCreationRoll.SkillRoll'}}" data-action="rollSkill"><i class="largeIcon fas fa-dice"></i></a>
+            </div>
+        </div>
+        <div class="community-row flexrow">
+            <div class="bold single"></div>
+            <div class="centre flexrow">
+                {{#if targetClickable}}
+                    <div class="community-interact-block droppable-member item-view" data-action="passionTarget" data-passion-offset="{{index2}}" data-type="Actor" data-item-type="character"><i class="{{passion.icon}}"></i> {{passion.target}}</div>
+                {{else}}
+                    <input class="centre droppable-member" data-passion-offset="{{index2}}" data-type="Actor" data-item-type="character" name="system.members.{{../index}}.communityPassion.{{index2}}.targetName" type="text" value="{{passion.target}}"/>
+                {{/if}}
+            </div>
+        </div>
+    {{/each}}
+
+    <div class="community-row flexrow">
+        <div class="bold single">{{localize 'AOV.community.MotivationPassion'}}</div>
+        <div class="centre roller flexrow" data-item-id="{{motivationPassion.itemId}}" data-key="motivationPassion">
+            <div class="community-interact-block droppable-member item-view" data-action="viewDoc" data-type="Item" data-item-type="passion">{{motivationPassion.name}}</div>
+            <input class="centre percent-number" type="number" value="{{motivationPassion.value}}" {{#if motivationPassion.modified}} disabled{{/if}}/>
+            <a class="secIcon" data-tooltip="{{localize 'AOV.TokenCreationRoll.SkillRoll'}}" data-action="rollSkill"><i class="largeIcon fas fa-dice"></i></a>
+        </div>
+    </div>
+
+    {{#if others}}
+        <div class="community-row flexrow">
+            <div class="bold single">{{localize 'AOV.community.FromOthers'}}</div>
+            <div class="centre roller flexcol">
+                {{#each others as |other|}}
+                    <div class="rollable" data-action="tab" data-group="primary" data-tab="{{other.tab}}">{{other.source}}: {{other.name}}</div>
+                {{/each}}
+            </div>
+        </div>
+    {{/if}}
+
 </section>

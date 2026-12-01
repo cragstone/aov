@@ -1,0 +1,92 @@
+<section class="community tab setup {{tab.cssClass}} scrollable" data-group="primary" data-tab="setup">
+    <div class="community-row flexrow">
+        <div class="bold">{{localize 'AOV.community.CreateOption'}}</div>
+        <div class="centre"><button{{#if editable}} data-action="createEmpty"{{else}} class="not-allowed"{{/if}}>{{localize 'AOV.community.CreateEmpty'}}</button></div>
+        <div></div>
+    </div>
+    <hr>
+
+    <div class="community-row flexrow">
+        <div class="bold" data-tooltip="{{localize 'AOV.automaticallyReRollAgeHint'}}">{{localize 'AOV.automaticallyReRollAge'}}</div>
+        <div class="centre" {{#if editable}}data-action="propertyToggle"{{/if}} data-property="reRollAge"><a class="icon16">
+            {{#if system.reRollAge}}
+                <i class="fa-regular fa-square-check"></i>
+            {{else}}
+                <i class="fa-regular fa-square"></i>
+            {{/if}}
+            </a>
+        </div>
+        <div></div>
+    </div>
+
+    <div class="community-row flexrow">
+        <div class="bold" data-tooltip="{{localize 'AOV.community.RollTableGenderHint'}}">{{localize 'AOV.community.RollTableGender'}}</div>
+        <div class="centre double-value">
+            <div class="community-interact-block droppable-member" data-type="RollTable" data-key="tableGender">{{tableGender}}</div>
+        </div>
+    </div>
+
+    {{#each tablesNames as |tablesName|}}
+        <div class="community-row flexrow">
+            <div class="bold" data-tooltip="{{localize 'AOV.community.RollTableGenderHint'}}">{{tablesName.name}}</div>
+            <div class="centre double-value">
+                <div class="community-interact-block droppable-member" data-type="RollTable" data-key="tablesName.{{tablesName.key}}">{{tablesName.table}}</div>
+            </div>
+        </div>
+    {{/each}}
+
+    <div class="community-row flexrow">
+        <div class="bold" data-tooltip="{{localize 'AOV.community.RollTableStatusHint'}}">{{localize 'AOV.community.RollTableStatus'}}</div>
+        <div class="centre double-value">
+            <div class="community-interact-block droppable-member" data-type="RollTable" data-key="tableStatus">{{tableStatus}}</div>
+        </div>
+    </div>
+
+    <div class="community-row flexrow">
+        <div class="bold" data-tooltip="{{localize 'AOV.community.RollTableNicknameHint'}}">{{localize 'AOV.community.RollTableNickname'}}</div>
+        <div class="centre double-value">
+            <div class="community-interact-block droppable-member" data-type="RollTable" data-key="tableNickname">{{tableNickname}}</div>
+        </div>
+    </div>
+
+    <div class="community-row flexrow">
+        <div class="bold" data-tooltip="{{localize 'AOV.community.RollTableDistinguishingFeatureHint'}}">{{localize 'AOV.community.RollTableDistinguishingFeature'}}</div>
+        <div class="centre double-value">
+            <div class="community-interact-block droppable-member" data-type="RollTable" data-key="tableDistinguishingFeature">{{tableDistinguishingFeature}}</div>
+        </div>
+    </div>
+
+    <div class="community-row flexrow">
+        <div class="bold" data-tooltip="{{localize 'AOV.community.RollTablePersonalityHint'}}">{{localize 'AOV.community.RollTablePersonality'}}</div>
+        <div class="centre double-value">
+            <div class="community-interact-block droppable-member" data-type="RollTable" data-key="tablePersonality">{{tablePersonality}}</div>
+        </div>
+    </div>
+
+    <div class="community-row flexrow">
+        <div class="bold" data-tooltip="{{localize 'AOV.community.RollTablePassionHint'}}">{{localize 'AOV.community.RollTablePassion'}}</div>
+        <div class="centre double-value">
+            <div class="community-interact-block droppable-member" data-type="RollTable" data-key="tablePassion">{{tablePassion}}</div>
+        </div>
+    </div>
+
+    <div class="community-row flexrow">
+        <div class="bold" data-tooltip="{{localize 'AOV.community.RollTablePassionSpecialHint'}}">{{localize 'AOV.community.RollTablePassionSpecial'}}</div>
+        <div class="centre double-value">
+            <div class="community-interact-block droppable-member" data-type="RollTable" data-key="tablePassionSpecial">{{tablePassionSpecial}}</div>
+        </div>
+    </div>
+
+    <div class="community-row flexrow">
+        <div class="bold" data-tooltip="{{localize 'AOV.community.RollTableMotivationHint'}}">{{localize 'AOV.community.RollTableMotivation'}}</div>
+        <div class="centre double-value">
+            <div class="community-interact-block droppable-member" data-type="RollTable" data-key="tableMotivation">{{tableMotivation}}</div>
+        </div>
+    </div>
+
+    <div class="community-row flexrow">
+        <div class="bold">{{localize 'AOV.community.CreateOption'}}</div>
+        <div class="centre"><button{{#if (and editable complete)}} data-action="createRolls"{{else}} class="not-allowed"{{/if}}>{{localize 'AOV.community.CreateWithRolls'}}</button></div>
+        <div></div>
+    </div>
+</section>
