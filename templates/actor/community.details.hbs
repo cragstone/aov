@@ -40,7 +40,7 @@
                     <div class="centre flexrow" data-item-id="{{member.bestSkill.itemId}}" data-key="bestSkill">
                         <div class="community-skill-block" data-action="viewDoc">{{member.bestSkill.name}}</div>
                         <input class="centre percent-number" type="number" value="{{member.bestSkill.value}}" {{#if member.otherSkill.modified}} disabled{{/if}}/>
-                        <a class="secIcon" data-tooltip="{{ localize 'AOV.TokenCreationRoll.SkillRoll'}}" data-action="rollSkill"><i class="mediumIcon fas fa-dice"></i></a>
+                        <a class="secIcon" data-tooltip="{{ localize 'AOV.TokenCreationRoll.SkillRoll'}}" data-action="rollSkill"><i class="largeIcon fas fa-dice"></i></a>
                     </div>
                     <div class="new-row">&nbsp</div>
 
@@ -48,7 +48,7 @@
                     <div class="centre flexrow" data-item-id="{{member.otherSkill.itemId}}" data-key="otherSkill">
                         <div class="community-skill-block" data-action="viewDoc">{{member.otherSkill.name}}</div>
                         <input class="centre percent-number" type="number" value="{{member.otherSkill.value}}" {{#if member.otherSkill.modified}} disabled{{/if}}/>
-                        <a class="secIcon" data-tooltip="{{ localize 'AOV.TokenCreationRoll.SkillRoll'}}" data-action="rollSkill"><i class="mediumIcon fas fa-dice"></i></a>
+                        <a class="secIcon" data-tooltip="{{ localize 'AOV.TokenCreationRoll.SkillRoll'}}" data-action="rollSkill"><i class="largeIcon fas fa-dice"></i></a>
                     </div>
 
                     {{#each member.communityPassion as |passion index|}}
@@ -57,7 +57,7 @@
                         <div class="centre flexrow" data-item-id="{{passion.itemId}}" data-key="bestSkill">
                             <div class="community-skill-block" data-action="viewDoc">{{passion.name}}</div>
                             <input class="centre percent-number" type="number" value="{{passion.value}}" {{#if passion.modified}} disabled{{/if}}/>
-                            <a class="secIcon" data-tooltip="{{ localize 'AOV.TokenCreationRoll.SkillRoll'}}" data-action="rollSkill"><i class="mediumIcon fas fa-dice"></i></a>
+                            <a class="secIcon" data-tooltip="{{ localize 'AOV.TokenCreationRoll.SkillRoll'}}" data-action="rollSkill"><i class="largeIcon fas fa-dice"></i></a>
                         </div>
                         <div class="centre flexrow"><div class="community-skill-block"><i class="{{passion.icon}}"></i> {{passion.target}}</div></div>
                     {{/each}}
@@ -67,7 +67,7 @@
                     <div class="centre flexrow" data-item-id="{{member.motivationPassion.itemId}}" data-key="motivationPassion">
                         <div class="community-skill-block" data-action="viewDoc">{{member.motivationPassion.name}}</div>
                         <input class="centre percent-number" type="number" value="{{member.motivationPassion.value}}" {{#if member.motivationPassion.modified}} disabled{{/if}}/>
-                        <a class="secIcon" data-tooltip="{{ localize 'AOV.TokenCreationRoll.SkillRoll'}}" data-action="rollSkill"><i class="mediumIcon fas fa-dice"></i></a>
+                        <a class="secIcon" data-tooltip="{{ localize 'AOV.TokenCreationRoll.SkillRoll'}}" data-action="rollSkill"><i class="largeIcon fas fa-dice"></i></a>
                     </div>
 
                 </div>

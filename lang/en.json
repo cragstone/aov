@@ -1,4 +1,6 @@
 {
+  "AOV.restrictedWeapon": "Restricted Weapon",
+  "AOV.restrictedWeaponHint": "This weapon can not be picked via selection lists",  
   "AOV.ullursshield": "Ullur's Shield",
   "AOV.Ability.cha": "CHA",
   "AOV.Ability.con": "CON",
@@ -469,6 +471,7 @@
   "AOV.commonWeapon": "Common Weapon",
   "AOV.commonWeaponHint": "Common weapons can be selected during character creation.  Uncommon weapons can't",
   "AOV.community.CommunityPassion": "Community Passion",
+  "AOV.community.MotivationPassion": "Motivation Passion",
   "AOV.community.PrimarySkill": "Best Skill",
   "AOV.community.SecondarySkill": "2nd Best Skill",
   "AOV.confirm": "Confirm",
@@ -649,6 +652,7 @@
   "AOV.ErrorMsg.invalidOmen": "Invalid Omen value of {omen}",
   "AOV.ErrorMsg.invalidStructure": "Table {tableCID} is not structured correctly",
   "AOV.ErrorMsg.membersAlreadyExist": "You can not create members if they already exit.",
+  "AOV.ErrorMsg.missingRollItem": "Invalid Roll Table result: {type}",
   "AOV.ErrorMsg.noCIDFlag": "Can't add {itemName} as it does not have a Chaosium ID",
   "AOV.ErrorMsg.noDevotions": "No Devotions found on Homeland",
   "AOV.ErrorMsg.noGroupSkill": "Can't add Group Skills to an actor",

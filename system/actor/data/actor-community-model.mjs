@@ -1,4 +1,7 @@
 import AOVActorBaseModel from './base-actor-model.mjs'
+import { AOVSelectLists } from '../../apps/select-lists.mjs'
+import { WeaponSelectDialog } from '../weapon-selector.mjs'
+
 
 export default class AOVCommunityModel extends AOVActorBaseModel {
   /**
@@ -196,8 +199,60 @@ export default class AOVCommunityModel extends AOVActorBaseModel {
             personalityRollTableResult2 = false
           }
         } while (tries > 0 && personalityRollTableResult2 === false)
-        const bestSkillKey = personalityRollTableResult1.results[1]?.name ?? ''
+     
+        let bestSkillId 
+        let otherSkillId
+        let bestSkillInitial
+        let otherSkillInitial
+        for (let skillCounter=1; skillCounter<=2; skillCounter++) {
+          const rollResult = skillCounter === 1 ? personalityRollTableResult1.results[1] : personalityRollTableResult2.results[1]
+          const skillKey = await this.#getSkillKey( rollResult)
+          if (!skillKey) {
+            ui.notifications.warn('AOV.ErrorMsg.missingRollItem', { format: { type: rollResult.uuid  } });
+            continue
+          }
+          let skillId = skillLookup[skillKey] ?? ''
+          const skillItem = skills.find(doc => doc._id === skillId)
+          const skillInitial = skillCounter === 1 ? this.schema.getField('members').element.getField('bestSkill').getField('value').initial : this.schema.getField('members').element.getField('otherSkill').getField('value').initial
+          if (skillItem) {
+            const newSkill = foundry.utils.duplicate(skillItem)
+            foundry.utils.setProperty(newSkill, 'system.base', skillInitial)
+            let newId
+            let tries = 10
+            do {
+              newId = foundry.utils.randomID()
+              tries--
+              if (existingIds.has(newId)) {
+                newId = ''
+              }
+            } while (tries > 0 && newId === '')
+            if (newId !== '') {
+              skillId = newId
+              foundry.utils.setProperty(newSkill, '_id', newId)
+              existingIds.add(newId)
+              items.push(newSkill)
+            } else {
+              missingSkills.add(skillKey)
+            }
+          } else {
+            missingSkills.add(skillKey)
+          }
+
+          if (skillCounter === 1) {
+            bestSkillId = skillId
+            bestSkillInitial = skillInitial
+          } else {
+            otherSkillId = skillId
+            otherSkillInitial = skillInitial
+          }
+        }  
+     
+     
+     
+       /*const bestSkillKey = personalityRollTableResult1.results[1]?.name ?? ''
         const otherSkillKey = personalityRollTableResult2.results[1]?.name ?? ''
+        const bestSkillKey = await this.#getSkillKey(personalityRollTableResult1.results[1])
+        const otherSkillKey = await this.#getSkillKey(personalityRollTableResult2.results[1])        
         let bestSkillId = skillLookup[bestSkillKey] ?? ''
         let otherSkillId = skillLookup[otherSkillKey] ?? ''
         const bestSkillItem = skills.find(doc => doc._id === bestSkillId)
@@ -249,7 +304,7 @@ export default class AOVCommunityModel extends AOVActorBaseModel {
           }
         } else {
           missingSkills.add(otherSkillKey)
-        }
+        }*/
         let hasSpecial = false
         const communityPassion = []
         for (const index in this.schema.getField('members').element.getField('communityPassion').initial) {
@@ -267,11 +322,11 @@ export default class AOVCommunityModel extends AOVActorBaseModel {
           if (newId !== '') {
             items.push({
               _id: newId,
-              type: 'skill',
+              type: 'passion',
               name: passionRollTableResult1.results.map(r => r.name).join(' - '),
               system: {
                 base: passion.value,
-                category: 'com',
+                //category: 'com',
                 common: false
               }
             })
@@ -322,11 +377,11 @@ export default class AOVCommunityModel extends AOVActorBaseModel {
         if (motivationPassionSkillId !== '') {
           items.push({
             _id: motivationPassionSkillId,
-            type: 'skill',
+            type: 'passion',
             name: motivationRollTableResult.results.map(r => r.name).join(' - '),
             system: {
               base: motivationPassionSkillInitial,
-              category: 'com',
+              //category: 'com',
               common: false
             }
           })
@@ -375,5 +430,40 @@ export default class AOVCommunityModel extends AOVActorBaseModel {
     } else {
       ui.notifications.warn('AOV.ErrorMsg.cantTransfer');
     }
+  }
+
+  async #getSkillKey(rollResult) {
+    if (rollResult.type === 'text') return rollResult.name
+    if (rollResult.type != 'document') return false
+    const rolledSkill = await fromUuid(rollResult.documentUuid)
+    if (!rolledSkill) return false
+    let rolledSkillCID = rolledSkill.flags?.aov?.cidFlag?.id 
+    if (['i.skill.any-melee-weapon','i.skill/any-missile-weapon'].includes(rolledSkillCID)) {
+    let thisWeaponType = (rolledSkillCID === 'i.skill.any-melee-weapon' ? 'melee' : 'missile' )  
+      let weaponList = await AOVSelectLists.preLoadCategoriesCategories()
+      weaponList = weaponList.filter(itm => itm.type === 'weapon')
+        .filter((itm)=>itm.system.weaponType === thisWeaponType)
+        .filter((itm)=>!itm.system.restricted)
+        .map(itm => { return { 
+          id: itm._id, 
+          name: itm.name, 
+          cid: itm.flags.aov?.cidFlag?.id, 
+          skillCid: itm.system.skillCID, 
+          score: 0 
+        }
+      })
+      const listLength = weaponList.length 
+      if (listLength === 0) {
+        ui.notifications.warn(game.i18n.localize('AOV.ErrorMsg.noWeapons'))
+        return false
+      }
+      weaponList = weaponList.sort(function (a, b) {return a.name.localeCompare(b.name)})
+      weaponList.unshift({ id: 'xxx', name: game.i18n.format('AOV.selectItem', { type: game.i18n.localize('TYPES.Item.weapon') }), score: 0 })
+      let weaponsChosen = await WeaponSelectDialog.create(weaponList, 1)
+      const weapon = await weaponList.find(itm => itm.id === weaponsChosen.option1.value)
+      if (!weapon) return false
+      return weapon.skillCid
+    }
+    return rolledSkillCID 
   }
 }

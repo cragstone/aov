@@ -761,6 +761,9 @@ nav.aov.characterSmall.tabs [data-tab]{
               border: 1px solid var(--fixed-input-border-color);
               border-radius: 4px;
               color: var(--fixed-input-text-color);
+              overflow: hidden;
+              white-space: nowrap;
+              text-overflow:ellipsis;              
             }
 
             input.percent-number {

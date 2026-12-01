@@ -188,7 +188,7 @@ export class AoVItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
     event.preventDefault()
     let checkProp = {}
     const prop = target.dataset.property
-    if (['farm', 'noXP', 'xpCheck', 'specSkill', 'common', 'treated', 'prepared', 'mythic', 'depend', 'dies', 'special','patrionic', 'mpVar', 'active', 'varDP'].includes(prop)) {
+    if (['farm', 'noXP', 'xpCheck', 'specSkill', 'common', 'treated', 'prepared', 'mythic', 'depend', 'dies', 'special','patrionic', 'mpVar', 'active', 'varDP', 'restricted'].includes(prop)) {
       checkProp = { [`system.${prop}`]: !this.item.system[prop] }
     } else { return }
 

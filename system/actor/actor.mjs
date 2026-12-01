@@ -308,6 +308,8 @@ export class AOVActor extends Actor {
     for (let itm of actorData.items) {
       if (itm.type === 'skill'){
         itm.system.total = (itm.system.base ?? 0) + (itm.system.effects ?? 0)
+      } else if (itm.type === 'passion') {
+        itm.system.total = (itm.system.base ?? 0) + (itm.system.effects ?? 0)        
       }
     }
   }

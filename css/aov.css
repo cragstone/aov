@@ -1152,3 +1152,7 @@ button.resolve.cardbutton {
 .external-link a.content-link.broken {
   display: none;
 }  
+
+.aov .largeIcon {
+  font-size: 24px;
+}
