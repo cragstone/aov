@@ -61,7 +61,7 @@
                 {{#if targetClickable}}
                     <div class="community-interact-block droppable-member item-view" data-action="passionTarget" data-passion-offset="{{index2}}" data-type="Actor" data-item-type="character"><i class="{{passion.icon}}"></i> {{passion.target}}</div>
                 {{else}}
-                    <input class="centre droppable-member" data-passion-offset="{{index2}}" data-type="Actor" data-item-type="character" name="system.members.{{../index}}.communityPassion.{{index2}}.targetName" type="text" value="{{passion.target}}"/>
+                    <input class="centre droppable-member" data-passion-offset="{{index2}}" data-type="Actor" data-item-type="character" name="system.members.{{../index}}.communityPassion.{{index2}}.targetName" type="text" value="{{passion.target}}" placeholder="{{localize 'AOV.community.DropTarget'}}"/>
                 {{/if}}
             </div>
         </div>

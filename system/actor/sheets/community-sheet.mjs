@@ -142,7 +142,7 @@ export class AoVCommunitySheet extends AoVActorSheet {
               context[key] = {
                 missing: true,
                 modified: false,
-                name: '',
+                name: game.i18n.localize(key === 'motivationPassion' ? 'AOV.community.DropPassion' : 'AOV.community.DropSkill'),
                 value: context.actor.system.members[context.index][key].value,
                 itemId: ''
               }
@@ -163,7 +163,7 @@ export class AoVCommunitySheet extends AoVActorSheet {
               context.communityPassion[index] = {
                 missing: true,
                 modified: false,
-                name: '',
+                name: game.i18n.localize('AOV.community.DropPassion'),
                 value: context.actor.system.members[context.index].communityPassion[index].value,
                 itemId: '',
                 target: '',
