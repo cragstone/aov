@@ -294,6 +294,7 @@ div.css-adventure-entry.sheet {
     }
   }
 
+  table tbody tr:first-child.mob,
   table.mob tbody tr:first-child {
     background-color: var(--aov-title-font-colour);
     color: white;
@@ -668,6 +669,7 @@ div.css-adventure-entry.sheet {
       }
     }
 
+    table.mob tbody tr:first-child
     table.mob tbody tr:first-child {
       background-color: var(--aov-title-font-colour);
       color: white;

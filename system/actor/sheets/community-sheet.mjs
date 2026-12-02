@@ -7,7 +7,7 @@ export class AoVCommunitySheet extends AoVActorSheet {
     classes: ['community'],
     position: {
       width: 610,
-      height: 600
+      height: 740
     },
     actions: {
       createEmpty: this.#createEmpty,
