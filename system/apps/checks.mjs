@@ -209,6 +209,10 @@ export class AOVCheck {
         } else if (tempItem.system.damMod === 'n') {
           config.db = '0'
         }
+        //Ignore negative Damage Bonus for Natural Weapons
+        if (tempItem.system.weaponType === 'naturalWpn' && particActor.system.dmgBonus === '-1D4') {
+          config.db = '0'
+        }
         break
       case RollType.WEAPON:
         tempItem = await particActor.items.get(config.skillId)

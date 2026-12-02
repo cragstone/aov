@@ -157,7 +157,11 @@ export class AoVNPCSheet extends AoVActorSheet {
         itm.system.damTypeLabel = game.i18n.localize('AOV.DamType.'+ itm.system.damType)
         itm.system.dbLabel = game.i18n.localize('AOV.DamMod.'+itm.system.damMod)
         weapons.push(itm)
-      } else if (itm.type === 'npcpower') {
+      } else if (['npcpower','divine'].includes(itm.type)) {
+        itm.system.enrichedDescription = await foundry.applications.ux.TextEditor.implementation.enrichHTML(
+          itm.system.description,
+          { async: true }
+        )        
         powers.push(itm)
         context.showPowers = true 
       } else if (itm.type === 'passion') {

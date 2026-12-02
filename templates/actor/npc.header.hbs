@@ -118,6 +118,73 @@
       <img class="img-centre" src='systems/aov/art-assets/line.png' width="600" />
     </div>
 
+    {{!Weapons Section}}
+    <ol class='npc-weapon-grid'>
+      <div class='npc-weapon-row primBackCol'>
+        <div class="bold indent rollable" data-action="toggleActor" data-property="weaponView">{{localize 'TYPES.Item.weapon'}}
+          {{#if system.weaponView}}
+            <a class='' data-tooltip='{{localize "AOV.collapseSection"}}'><i class='fas fa-chevrons-up'></i></a>
+          {{else}}
+            <a class='' data-tooltip='{{localize "AOV.expandSection"}}'><i class='fas fa-chevrons-down'></i></a>
+          {{/if}}
+        </div>
+        <div class="centre bold">%</div>
+        <div class="centre bold" data-tooltip="{{localize 'AOV.specDamageShow'}}">{{localize 'AOV.damage'}}</div>
+        <div class="centre bold">{{localize 'AOV.dmgBonusAbbr'}}</div>
+        <div class="centre bold">{{localize 'AOV.hpAbbr'}}</div>
+        <div class="centre bold">
+          {{#if @root.editable}}
+            <a class='item-control item-create' data-tooltip='{{localize "AOV.createDoc" type=(localize "TYPES.Item.weapon")}}'
+              data-action='createDoc' data-document-class='Item' data-type='weapon'>
+              <i class='fas fa-plus'></i>
+            </a>
+          {{/if}}
+        </div>
+      </div>
+      {{#if system.weaponView}}
+        {{#each weapons as |item id|}}
+            <li class='item npc-weapon-row' data-item-id='{{item._id}}' data-drag='true' data-document-class='Item'>
+              {{#if ../isLocked}}
+                <div class="rollable" data-action='viewDoc'>{{item.name}}</div>
+                <div class="centre terIcon rollable" data-action="diceroll" data-property="combat" data-skill-id="{{item._id}}" data-tooltip="AOV.rolls.combatRoll">{{item.system.total}}</div>
+                <div class="centre rollable" data-action="diceroll" data-property="damage" data-skill-id="{{item._id}}" data-tooltip="AOV.rolls.damageRoll">{{item.system.damage}}{{#if item.system.special}}*{{/if}}</div>
+                <div class="centre" data-tooltip="{{item.system.damTypeLabel}}">{{item.system.dbLabel}}</div>
+                <div class="centre npc-weapon-hp">
+                  <div class="centre skill-inline"><input class="skillDev-input centre" name='system.currHP'
+                    type='number' value='{{item.system.currHP}}' data-field="currHP"/></div>
+                  <div class="centre"> / </div>
+                  <div class="centre terIcon">{{item.system.maxHP}}</div>
+                </div>
+
+
+              {{else}}
+                <div class="skill-inline"><input class="skillDev-input left" name='itemName'
+                  type='text' value='{{item.name}}' data-field="itemName"></div>
+                <div class="centre skill-inline"><input class="skillDev-input centre" name='system.npcBase'
+                  type='number' value='{{item.system.npcBase}}' data-field="npcBase"/></div>
+                <div class="centre skill-inline" data-tooltip="{{item.system.damTypeLabel}}"><input class="skillDev-input centre" name='system.damage'
+                  type='text' value='{{item.system.damage}}' data-field="damage"/></div>
+                <div class="centre">{{item.system.dbLabel}}</div>
+                <div class="centre npc-weapon-hp">
+                  <div class="centre skill-inline"><input class="skillDev-input centre" name='system.currHP'
+                    type='number' value='{{item.system.currHP}}' data-field="currHP"/></div>
+                  <div class="ability-cell centre"> / </div>
+                  <div class="centre skill-inline"><input class="skillDev-input centre" name='system.maxHP'
+                    type='number' value='{{item.system.maxHP}}' data-field="maxHP"/></div>
+                </div>
+
+              {{/if}}
+              {{#unless ../isLocked}}
+                  <a class='item-delete centre' data-tooltip='{{localize "AOV.deleteDoc" type=(localize "TYPES.Item.hitloc")}}'
+                    data-action="deleteDoc">
+                    <i class='fas fa-trash'></i>
+                  </a>
+              {{/unless}}
+            </div>
+          </li>
+        {{/each}}
+      {{/if}}
+    </ol>
 
     {{!Hit Locations Section}}
     <ol class='hit-loc-grid'>
@@ -208,7 +275,7 @@
         {{#each skills as |item id|}}
             <li class='item npc-skill-row' data-item-id='{{item._id}}' data-drag='true' data-document-class='Item'>
               {{#if ../isLocked}}
-                <div class="rollable" data-action='viewDoc'>{{item.name}}</div>
+                <div class="rollable truncate" data-tooltip='{{item.name}}' data-action='viewDoc'>{{item.name}}</div>
                 <div class="centre rollable terIcon" data-action="diceroll" data-property="skill" data-skill-id="{{item._id}}" data-tooltip="AOV.rolls.skillRoll">{{item.system.total}}</div>
               {{else}}
                 <div class="skill-inline"><input class="skillDev-input left" name='itemName'
@@ -228,74 +295,6 @@
                     <i class='fas fa-trash'></i>
                   </a>
               {{/if}}
-            </div>
-          </li>
-        {{/each}}
-      {{/if}}
-    </ol>
-
-    {{!Weapons Section}}
-    <ol class='npc-weapon-grid'>
-      <div class='npc-weapon-row primBackCol'>
-        <div class="bold indent rollable" data-action="toggleActor" data-property="weaponView">{{localize 'TYPES.Item.weapon'}}
-          {{#if system.weaponView}}
-            <a class='' data-tooltip='{{localize "AOV.collapseSection"}}'><i class='fas fa-chevrons-up'></i></a>
-          {{else}}
-            <a class='' data-tooltip='{{localize "AOV.expandSection"}}'><i class='fas fa-chevrons-down'></i></a>
-          {{/if}}
-        </div>
-        <div class="centre bold">%</div>
-        <div class="centre bold" data-tooltip="{{localize 'AOV.specDamageShow'}}">{{localize 'AOV.damage'}}</div>
-        <div class="centre bold">{{localize 'AOV.dmgBonusAbbr'}}</div>
-        <div class="centre bold">{{localize 'AOV.hpAbbr'}}</div>
-        <div class="centre bold">
-          {{#if @root.editable}}
-            <a class='item-control item-create' data-tooltip='{{localize "AOV.createDoc" type=(localize "TYPES.Item.weapon")}}'
-              data-action='createDoc' data-document-class='Item' data-type='weapon'>
-              <i class='fas fa-plus'></i>
-            </a>
-          {{/if}}
-        </div>
-      </div>
-      {{#if system.weaponView}}
-        {{#each weapons as |item id|}}
-            <li class='item npc-weapon-row' data-item-id='{{item._id}}' data-drag='true' data-document-class='Item'>
-              {{#if ../isLocked}}
-                <div class="rollable" data-action='viewDoc'>{{item.name}}</div>
-                <div class="centre terIcon rollable" data-action="diceroll" data-property="combat" data-skill-id="{{item._id}}" data-tooltip="AOV.rolls.combatRoll">{{item.system.total}}</div>
-                <div class="centre rollable" data-action="diceroll" data-property="damage" data-skill-id="{{item._id}}" data-tooltip="AOV.rolls.damageRoll">{{item.system.damage}}{{#if item.system.special}}*{{/if}}</div>
-                <div class="centre" data-tooltip="{{item.system.damTypeLabel}}">{{item.system.dbLabel}}</div>
-                <div class="centre npc-weapon-hp">
-                  <div class="centre skill-inline"><input class="skillDev-input centre" name='system.currHP'
-                    type='number' value='{{item.system.currHP}}' data-field="currHP"/></div>
-                  <div class="centre"> / </div>
-                  <div class="centre terIcon">{{item.system.maxHP}}</div>
-                </div>
-
-
-              {{else}}
-                <div class="skill-inline"><input class="skillDev-input left" name='itemName'
-                  type='text' value='{{item.name}}' data-field="itemName"></div>
-                <div class="centre skill-inline"><input class="skillDev-input centre" name='system.npcBase'
-                  type='number' value='{{item.system.npcBase}}' data-field="npcBase"/></div>
-                <div class="centre skill-inline" data-tooltip="{{item.system.damTypeLabel}}"><input class="skillDev-input centre" name='system.damage'
-                  type='text' value='{{item.system.damage}}' data-field="damage"/></div>
-                <div class="centre">{{item.system.dbLabel}}</div>
-                <div class="centre npc-weapon-hp">
-                  <div class="centre skill-inline"><input class="skillDev-input centre" name='system.currHP'
-                    type='number' value='{{item.system.currHP}}' data-field="currHP"/></div>
-                  <div class="ability-cell centre"> / </div>
-                  <div class="centre skill-inline"><input class="skillDev-input centre" name='system.maxHP'
-                    type='number' value='{{item.system.maxHP}}' data-field="maxHP"/></div>
-                </div>
-
-              {{/if}}
-              {{#unless ../isLocked}}
-                  <a class='item-delete centre' data-tooltip='{{localize "AOV.deleteDoc" type=(localize "TYPES.Item.hitloc")}}'
-                    data-action="deleteDoc">
-                    <i class='fas fa-trash'></i>
-                  </a>
-              {{/unless}}
             </div>
           </li>
         {{/each}}
@@ -332,7 +331,7 @@
                   <div class="skill-inline"><input class="skillDev-input left" name='itemName'
                     type='text' value='{{item.name}}' data-field="itemName"></div>
                 {{/if}}
-                <div class="truncate"  data-tooltip="{{{item.system.description}}}">{{{item.system.description}}}</div>                
+                <div class="truncate"  style="height: 20px;" data-tooltip="{{item.system.enrichedDescription}}">{{{item.system.enrichedDescription}}}</div>                
                 {{#unless ../isLocked}}
                     <a class='item-delete centre' data-tooltip='{{localize "AOV.deleteDoc" type=(localize "TYPES.Item.hitloc")}}'
                       data-action="deleteDoc">

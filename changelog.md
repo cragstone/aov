@@ -9,6 +9,7 @@
 - Powers have an active status which can be toggled on/off which triggers any Active Effects on the power
 - You can make rolls on Powers from the Magic Tab.
 - Devotions have added Favoured Skills and Favoured Skill Groups.  Such skills are shown in green and underlined on the character sheet
+- Negative Damage Bonuses are not applied to Natural Weapons per Age of Vikings Companion
 
 ## 14.7
 -Hotfix for a typo in base-item-sheet

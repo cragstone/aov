@@ -127,7 +127,7 @@
     display:grid;
     width: 431px;
     padding: 0px;
-    margin: 0 0 0 13px;
+    margin: 10px 0 0 13px;
   }
 
   .hit-loc-row {
@@ -211,7 +211,7 @@
   display: grid;
   grid-template-columns: 430px;
   padding: 0px;
-  margin: 10px 0 0 13px;
+  margin: 0 0 0 13px;
 }
 
 .aov .npc-weapon-row {
