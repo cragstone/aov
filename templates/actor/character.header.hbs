@@ -23,6 +23,13 @@
           <div><a class="secIcon" data-tooltip='{{localize "AOV.rollNickname"}}'><i class="fas fa-dice-d20" data-action="rollName" data-type="nickname"></i></a></div>
         {{/if}}
       </div>
+      <div class="status-bar">
+        {{#each statusIcons as |status id|}}
+          {{#if status.active}}
+            <a data-tooltip="{{status.name}}" style="margin-right:5px;"><img class="centre icon-img" src={{status.img}}/ height="25px" width="25px"> </a>
+          {{/if}}
+        {{/each}}
+      </div>      
     </div>
 
     {{!Logo}}
@@ -112,10 +119,12 @@
           <div class="ability-cell left bold" data-tooltip="{{localize 'AOV.persType'}}">{{localize 'AOV.persTypeAbbr'}}</div>
           <div class="ability-cell bottom-line centre">{{persName}}</div>
         </div>
-        <div class="personalSec">
-          <div class="ability-cell left bold" data-tooltip="{{localize 'AOV.spiritAn'}}">{{localize 'AOV.spiritAnAbbr'}}</div>
-          <div class='ability-cell bottom-line centre'>{{actor.system.spiritAn}}</div>
-        </div>
+        {{#unless system.mythicCreature}}
+          <div class="personalSec">
+            <div class="ability-cell left bold" data-tooltip="{{localize 'AOV.spiritAn'}}">{{localize 'AOV.spiritAnAbbr'}}</div>
+            <div class='ability-cell bottom-line centre'>{{actor.system.spiritAn}}</div>
+          </div>
+        {{/unless}}
         <div class="personalSec">
           <div class="ability-cell left bold" data-tooltip="{{localize 'AOV.gender'}}">{{localize 'AOV.genderAbbr'}}</div>
           {{#if isSelectGender}}
@@ -161,11 +170,13 @@
             <div class="ability-cell bottom-line centre">{{persName}}</div>
           </div>
         {{/if}}
-        <div class="personalSec">
-          <div class="ability-cell left bold" data-tooltip="{{localize 'AOV.spiritAn'}}">{{localize 'AOV.spiritAnAbbr'}}</div>
-          <div class='ability-cell'><input class="stat-input centre" name='system.spiritAn' type='text'
-              value='{{actor.system.spiritAn}}' /></div>
-        </div>
+        {{#unless system.mythicCreature}}
+          <div class="personalSec">
+            <div class="ability-cell left bold" data-tooltip="{{localize 'AOV.spiritAn'}}">{{localize 'AOV.spiritAnAbbr'}}</div>
+            <div class='ability-cell'><input class="stat-input centre" name='system.spiritAn' type='text'
+                value='{{actor.system.spiritAn}}' /></div>
+          </div>
+        {{/unless}}
         <div class="personalSec">
           <div class="ability-cell left bold" data-tooltip="{{localize 'AOV.gender'}}">{{localize 'AOV.genderAbbr'}}</div>
           {{#if isSelectGender}}

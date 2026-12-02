@@ -10,6 +10,7 @@ export default class AOVSkillModel extends AOVItemBaseModel {
     const requiredInteger = { required: true, nullable: false, integer: true }
     const schema = super.defineSchema()
     schema.base = new fields.NumberField({ ...requiredInteger, initial: 0 })  //Base score of skill%
+    schema.species = new fields.NumberField({ ...requiredInteger, initial: 0 })  //Species base score adjustment%    
     schema.home = new fields.NumberField({ ...requiredInteger, initial: 0 })  //Homeland bonus for skill%
     schema.history = new fields.NumberField({ ...requiredInteger, initial: 0 })  //History bonus for skill%
     schema.pers = new fields.NumberField({ ...requiredInteger, initial: 0 })  //Personal bonus for skill%

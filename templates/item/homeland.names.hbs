@@ -1,0 +1,38 @@
+<section class='item tab names draggable {{tab.cssClass}}' data-group='primary' data-tab='names'>
+  <br>
+  <div class="gear-detail-grid">
+    <div class="new-row bold" data-tooltip="{{localize 'AOV.patrionicNameHint'}}">{{localize 'AOV.patrionicName'}}</div>
+    <div class="centre" {{#if canEdit}} data-action="itemToggle"{{/if}} data-property="patrionic">
+      <a class="icon16">
+        <i class="fa-regular {{#if system.patrionic}}fa-square-check{{else}}fa-square{{/if}}"></i>
+      </a>
+    </div>
+  </div>
+  <br>
+  {{!-- Name Tables --}}
+  {{#each nameTables as |nameTable|}}
+    <div class="bold">{{localize nameTable.label}}</div>
+    <div class="horizontalboxed {{#if ../isGM}} droppable {{/if}} virtues" style="min-height: 20px;" data-collection="{{nameTable.collection}}">
+      <ol class="item-list">
+        {{#each nameTable.tables as |table|}}
+          <li class="item flexrow" data-item-id="{{table.uuid}}" data-table-uuid="{{table.tableUuid}}">
+            <div class="item-name flexrow">
+              {{#if table.valid}}
+                <div class="rollable" data-tooltip="{{table.cid}}" data-action="viewTable">{{table.name}}</div>
+              {{else}}
+                <div class="result-success">{{table.name}} [{{localize 'AOV.invalid'}}]</div>
+              {{/if}}
+            </div>
+            <div class="item-controls">
+              {{#if @root.isGM}}
+                <a class="item-control" data-tooltip="{{localize 'AOV.deleteDoc' type=(localize "DOCUMENT.RollTable")}}" data-action="deleteTable"><i class="fas fa-trash"></i></a>
+              {{/if}}
+            </div>
+          </li>
+        {{else}}
+          <div>{{localize 'AOV.dropHere' itemType=(localize "DOCUMENT.RollTable")}}</div>
+        {{/each}}
+      </ol>
+    </div>
+  {{/each}}  
+</section>

@@ -1,4 +1,8 @@
 //CHAOSIUM ID (CID)
+//0-System
+//5-Adventures
+//10-Core Module
+//15-Companion
 import { AOVUtilities } from '../apps/utilities.mjs'
 
 export class CID {

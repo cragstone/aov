@@ -1,3 +1,15 @@
+## Unreleased
+- History items no longer have/use follow on roll tables, instead these are set in the actual Roll Tables themselves.  The feature hasn't been deleted yet from History Items to give you a chance to update any custom tables.
+- Some skills (such as Area Lore Iceland, Speak Norse, Norse Customs) have their base score set to zero.  They are now added/set via Homeland Skill Bonuses
+- Homelands now contain skill bonuses, Name Tables, starting weapons, devotions, a starting farm flag and a patronymic name flag - see the Wiki for more information
+- All skills on a homeland, unless a Group Skill or a specialised skill without specialisation, will be added to the character sheet even if not selected (they get no homeland bonus though)
+- Because of these changes to Homelands (to accommodate the Age of Vikings Companion) a homeland item is essential in character creation
+- Additional weapon skill categories added
+- Characters can now have (NPC) Powers on the Magic Tab.  They can be created in the Item Directory and attached to Species.  
+- Powers have an active status which can be toggled on/off which triggers any Active Effects on the power
+- You can make rolls on Powers from the Magic Tab.
+- Devotions have added Favoured Skills and Favoured Skill Groups.  Such skills are shown in green and underlined on the character sheet
+
 ## 14.7
 -Hotfix for a typo in base-item-sheet
 

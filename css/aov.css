@@ -41,6 +41,13 @@ src: url('../art-assets/FarnhamText-Regular.otf') format('woff2');
   --aov-background: url('../art-assets/lightstone.jpg');
   --active-effect-aura: url('../art-assets/inverse-aura.svg');
   --aov-dice-back-colour:rgba(0,0,0,.15);
+  --primary-back-colour: rgba(68, 111, 94, 0.5);
+  --secondary-back-colour: rgba(21, 115, 164, 0.5);
+  --tertiary-back-colour: rgba(131, 57, 36, 0.5);  
+  --aov-primary-font-colour: black;
+  --aov-secondary-font-colour: rgb(163, 16, 8);
+  --aov-tertiary-font-colour: rgb(90, 25, 22);    
+  --icon-img-filter: invert(1);  
 }
 
 body.theme-light .application.aov,
@@ -80,6 +87,9 @@ body.theme-light.application .aov,
   --aov-chat-success: rgb(8, 111, 94);
   --aov-chat-fail: rgb(163, 16, 8);
   --aov-chat-other: rgb(237, 181, 37);
+  --fixed-input-background-color: rgba(0, 0, 0, 0.1);
+  --fixed-input-border-color: var(--color-dark-6);
+  --fixed-input-text-color: var(--color-dark-2);
 }
 
 
@@ -91,6 +101,7 @@ body.theme-dark.application .aov,
 .theme-dark .chat-sidebar {
   --aov-primary-font-colour: cornsilk;
   --aov-secondary-font-colour: rgb(255, 51, 40);
+  --aov-tertiary-font-colour: rgb(90, 25, 22);      
   --aov-title-font-colour: rgb(102, 181, 150);
   --primary-back-colour: rgba(68, 111, 94, 0.5);
   --secondary-back-colour: rgba(21, 115, 164, 0.5);
@@ -120,6 +131,10 @@ body.theme-dark.application .aov,
   --aov-chat-success: rgb(26, 173, 149);
   --aov-chat-fail: rgb(255, 51, 40);
   --aov-chat-other: rgb(237, 181, 37);
+  --icon-img-filter: none;
+  --fixed-input-background-color: var(--color-cool-4);
+  --fixed-input-border-color: transparent;
+  --fixed-input-text-color: var(--color-light-3);
 }
 
 
@@ -164,10 +179,12 @@ body.theme-dark .application.aov.sheet,
   background-size: cover;
 }
 
-.aov .item.details {
-  overflow-y: scroll;
+.aov .item.details, .item.history, .item.equipment, .item.tab {
+  overflow-y: auto;
   overflow-x: hidden;
+  height: 100%;
 }
+
 
 .aovTab {
   font-family: var(--aov-primary-font);
@@ -204,6 +221,12 @@ body.theme-dark .application.aov.sheet,
   height: 60px;
 }
 
+.aov img[src^="systems/aov/art-assets"] {
+  &.item-img {
+    filter: var(--icon-img-filter, none);
+  }
+}
+
 .aov .standard-form .form-fields {
   width: 100%;
   display: flex;
@@ -230,14 +253,6 @@ body.theme-dark .application.aov.sheet,
   color: var(--aov-primary-font-colour);
   font-weight: bold;
   line-height: 20px;
-}
-
-
-
-
-.aov .character.tab {
-  padding-left: 25px;
-  padding-right: 25px;
 }
 
 .aov .char-notes {
@@ -297,6 +312,9 @@ body.theme-dark .application.aov.sheet,
   overflow: hidden;
   white-space: nowrap;
   text-overflow:ellipsis;
+    p {
+      margin: 0px;
+    }
 }
 
 .aov .darkred {
@@ -389,18 +407,11 @@ body.theme-dark .application.aov.sheet,
 .aov .skillDev-grid {
   display: grid;
   width:636px;
-  grid-template-columns: auto 90px 45px 45px 45px 45px 45px 45px 45px 45px 50px;
+  grid-template-columns: auto 60px 45px 45px 45px 45px 45px 45px 45px 45px 45px 50px;
   padding-left: 5px;
   margin:0px;
   border-right:var(--aov-primary-font-colour) 1px solid;
   border-top:var(--aov-primary-font-colour) 1px solid;
-}
-
-.aov .passion-grid {
-  display: grid;
-  grid-template-columns: 500px 35px 50px 30px;
-  grid-column-gap: 5px;
-  padding-left: 5px;
 }
 
 .aov .wounds-grid {
@@ -434,13 +445,6 @@ body.theme-dark .application.aov.sheet,
 .aov .runes-grid {
   display: grid;
   grid-template-columns: 40px 100px 425px 30px;
-  grid-column-gap: 5px;
-  padding-left: 5px;
-}
-
-.aov .runescript-grid {
-  display: grid;
-  grid-template-columns: 150px 30px 385px 30px;
   grid-column-gap: 5px;
   padding-left: 5px;
 }
@@ -511,7 +515,7 @@ body.theme-dark .application.aov.sheet,
 }
 
 .aov input.gear-input {
-  color: var(--aov-secondary-font-colour) !important;
+  color: var(--aov-secondary-font-colour) ;
   font-size: var(--aov-primary-font-size);
   max-height: calc(var(--aov-primary-font-size) + 5.5px);
   text-align: center;
@@ -526,16 +530,36 @@ body.theme-dark .application.aov.sheet,
   box-shadow: none;
 }
 
+.aov input.weapon-input {
+  color: var(--aov-secondary-font-colour);
+  font-size: var(--aov-primary-font-size);
+  max-height: calc(var(--aov-primary-font-size) + 5.5px);
+  text-align: center;
+}
+
 .aov select.gear-input {
-  color: var(--aov-secondary-font-colour) !important;
+  color: var(--aov-secondary-font-colour) ;
   font-size: var(--aov-primary-font-size);
   max-height: calc(var(--aov-primary-font-size) + 5.5px);
   text-align: center;
   background: none;
 }
 
+.aov select:disabled {
+  color: var(--aov-primary-font-colour);
+  background: var(--input-background-color);
+  border: 1px solid var(--input-border-color);
+  border-radius: 4px;
+}
+
+.aov input:disabled {
+  color: var(--aov-primary-font-colour);
+  border: none;
+}
+
+
 .aov input.stat-input {
-  color: var(--aov-secondary-font-colour) !important;
+  color: var(--aov-secondary-font-colour) ;
   font-size: var(--aov-primary-font-size);
   max-height: calc(var(--aov-primary-font-size) + 2px);
   text-align: center;
@@ -544,7 +568,7 @@ body.theme-dark .application.aov.sheet,
 }
 
 .aov input.stat-input {
-  color: var(--aov-secondary-font-colour) !important;
+  color: var(--aov-secondary-font-colour) ;
   font-size: var(--aov-secondary-font-size);
   max-height: calc(var(--aov-primary-font-size) + 4px);
   text-align: center;
@@ -560,7 +584,7 @@ body.theme-dark .application.aov.sheet,
 }
 
 .aov select.stat-input {
-  color: var(--aov-secondary-font-colour) !important;
+  color: var(--aov-secondary-font-colour) ;
   font-size: var(--aov-primary-font-size);
   max-height: calc(var(--aov-primary-font-size) + 4px);
   border-top: transparent;
@@ -718,7 +742,7 @@ body.theme-dark .application.aov.sheet,
 }
 
 .aov input.ability-cell {
-  color: var(--aov-secondary-font-colour) !important;
+  color: var(--aov-secondary-font-colour) ;
   font-size: var(--aov-primary-font-size);
   max-height: calc(var(--aov-primary-font-size) + 5.5px);
   text-align: center;
@@ -734,8 +758,11 @@ body.theme-dark .application.aov.sheet,
 }
 
 .aov .character.tab{
-    max-height: 100%;
-    overflow-x: scroll;
+  max-height: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  padding-left: 25px;
+  padding-right: 25px;
 }
 
 .aov .img-centre {
@@ -824,12 +851,12 @@ nav.aov.sheet-tabs.tabs {
 
 #controls {
   .aovmenu {
-    background: rgba(30, 80, 80, 0.5) !important;
+    background: rgba(30, 80, 80, 0.5) ;
     &.active,
     &:hover {
-      border: 1px solid green !important;
-      border-bottom: 1px solid #008060 !important;
-      box-shadow: 0 0 10px #008060 !important;
+      border: 1px solid green ;
+      border-bottom: 1px solid #008060 ;
+      box-shadow: 0 0 10px #008060 ;
     }
   }
   li.control-tool.active {
@@ -841,12 +868,12 @@ nav.aov.sheet-tabs.tabs {
 #scene-controls {
   .aovmenu {
     button {
-      background: rgba(30, 80, 80, 0.5) !important;
+      background: rgba(30, 80, 80, 0.5) ;
       &.active,
       &:hover {
-        border: 1px solid green !important;
-        border-bottom: 1px solid #008060 !important;
-        box-shadow: 0 0 10px #008060 !important;
+        border: 1px solid green ;
+        border-bottom: 1px solid #008060 ;
+        box-shadow: 0 0 10px #008060 ;
       }
     }
   }
@@ -1106,3 +1133,26 @@ button.resolve.cardbutton {
   }
 }
 
+.aov .weaponNumber {
+  display: grid;
+  grid-template-columns: 205px 270px 75px;
+}
+
+.aov .base-skill-grid {
+  display: grid;
+  grid-template-columns: 250px 75px 50px;
+  grid-column-gap: 5px;
+}
+
+.aov .strikethrough {
+  text-decoration: line-through;
+  text-decoration-style: double;
+}
+
+.external-link a.content-link.broken {
+  display: none;
+}  
+
+.aov .largeIcon {
+  font-size: 24px;
+}

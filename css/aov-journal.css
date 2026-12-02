@@ -18,6 +18,17 @@ div.css-adventure-entry.sheet {
   color: var(--aov-jnl-main-col);
   font-size: 18px;
 
+  figcaption {
+    display:none;
+  }
+
+  figure.content-embed {
+    img {
+      box-shadow: none;
+      border: none
+    }
+  }
+
   p {
     margin: 0px;
     text-align:justify;
@@ -35,11 +46,23 @@ div.css-adventure-entry.sheet {
     text-align: center;
   }
 
-  .title, .title1 {
+  .italics {
+    font-style:italic;
+  }
+
+  .title {
     font-size: 26px;
     color: var(--aov-jnl-pri-col);
     font-family: var(--aov-secondary-font);
     font-weight: bold;
+  }
+
+  .title1 {
+    font-size: 26px;
+    color: var(--aov-jnl-pri-col);
+    font-family: var(--aov-secondary-font);
+    font-weight: bold;
+    border-bottom: none;
   }
 
   .title2 {
@@ -57,14 +80,17 @@ div.css-adventure-entry.sheet {
     font-family: var(--aov-secondary-font);
     border-bottom: none;
     margin: 0px;
+    &.red {
+      color: var(--aov-tertiary-font-colour);          
+    }
   }
 
   .title4 {
-  color: var(--aov-jnl-pri-col);
-  font-size: 18px;
-  font-family: var(--aov-primary-font);
-  margin: 0px;
-  font-weight: bold;
+    color: var(--aov-jnl-pri-col);
+    font-size: 18px;
+    font-family: var(--aov-primary-font);
+    margin: 0px;
+    font-weight: bold;
   }
 
   .title5 {
@@ -93,6 +119,12 @@ div.css-adventure-entry.sheet {
     color: var(--aov-jnl-pri-col);
     font-family: var(--aov-secondary-font);
     font-weight: bold;
+  }
+
+  .chapter {
+    font-size: 18px;
+    color: var(--aov-tertiary-font-colour);    
+    text-decoration:underline;
   }
 
   ul.jnl {
@@ -171,6 +203,53 @@ div.css-adventure-entry.sheet {
     }
   }
 
+  .companionHeader {
+    background-image: url("../art-assets/Sidebar Header 1 Top v2-blue.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 612px;
+    height: 50px;
+    position: relative;
+    top: 27px;
+  } 
+  .companionFooter {
+    background-image: url("../art-assets/Sidebar Header 1 Bottom-blue.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 612px;
+    height: 50px;
+    position: relative;
+    bottom: 24px;
+  } 
+  .companion2Header {
+    background-image: url("../art-assets/Sidebar Header 2 Top_BLUE.webp");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 612px;
+    height: 50px;
+    position: relative;
+    top: 27px;
+  }   
+  .companion {
+    color: var(--aov-jnl-ter-col);
+    background-image: url("../art-assets/greypaper.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100%;
+    padding: 30px 30px;
+    .title3 {
+      color: var(--aov-jnl-ter-col);
+      text-align: center;
+      text-transform:uppercase;
+    }
+    ul.jnl li::marker {
+      content: 'Þ ';
+      font-size:18px;
+      color:var(--aov-jnl-ter-col);
+      font-weight: bold;
+    }
+  }
+
   .rules {
     color: var(--aov-jnl-ter-col);
     border: 1px black solid;
@@ -193,6 +272,10 @@ div.css-adventure-entry.sheet {
     font-size: 18px;
     }
   }
+  
+  .table {
+    overflow-y: scroll;
+  }
 
   table {
     margin-left:10px;
@@ -211,6 +294,7 @@ div.css-adventure-entry.sheet {
     }
   }
 
+  table tbody tr:first-child.mob,
   table.mob tbody tr:first-child {
     background-color: var(--aov-title-font-colour);
     color: white;
@@ -248,6 +332,73 @@ div.css-adventure-entry.sheet {
       font-family: var(--aov-secondary-font);
     }
   }
+
+  .frame {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-image: url("../art-assets/frame-top.png"), url("../art-assets/frame-bottom.png");
+    background-position: top left, bottom right;
+    background-repeat: no-repeat, no-repeat;
+    padding: 30px;
+    min-height: 155px;
+    p {
+      color: var(--aov-jnl-pri-col);
+      padding:5px;
+      margin: 5px;
+      .heading {
+        font-family: var(--aov-secondary-font);
+      }
+    }
+  }
+
+  .community-frame {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-image:url("../art-assets/greypaper.png") ;
+    background-position: center     ;
+    background-repeat: no-repeat;
+    background-size:cover;
+    p {
+      color: var(--aov-tertiary-font-colour);
+      padding:5px;
+      margin: 5px;
+      .heading {
+        font-family: var(--aov-secondary-font);
+      }
+    }
+    .title3 {
+      color: var(--aov-tertiary-font-colour);
+      text-align: center;
+      text-transform:uppercase;
+    }    
+    ul.jnl li::marker {
+      content: 'Þ ';
+      font-size:15px;
+      color:var(--aov-tertiary-font-colour);
+    }    
+  }
+  .communityHeader {
+    background-image: url("../art-assets/Sidebar Header 2 Top.webp");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 612px;
+    height: 50px;
+    position: relative;
+    bottom: -24px;
+  }
+  
+  .communityFooter {
+    background-image: url("../art-assets/Sidebar Header 2 Bottom.webp");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 612px;
+    height: 50px;
+    position: relative;
+    bottom: 24px;
+  }
+
 
   .quote {
     text-align:center;
@@ -298,6 +449,54 @@ div.css-adventure-entry.sheet {
     text-indent: -30px;
     padding-left: 30px;
   }
+
+  .divider {
+    background-image: url("../art-assets/Sidebar Header 1 Top v2.webp");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: auto 100%;
+    height: 50px;
+    margin: 0px -10px 5px -10px;
+  } 
+
+  .chapterDivider {
+    p {
+      font-size: 18px;
+      color: var(--aov-tertiary-font-colour);  
+      font-family: var(--aov-secondary-font);
+      text-align:center; 
+      font-weight: bold;
+    }
+    .footer{
+      background-image: url("../art-assets/Chapter Divider.png");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: auto 100%;
+      height: 50px;
+      margin: 0px -10px 5px -10px;
+    } 
+  } 
+
+  .col2 {
+    columns: 2;
+    &.centre p{
+      text-align:center;
+    }
+  }
+
+  section.centre p{
+    text-align:center;    
+  }
+
+  .external a.content-link.broken {
+    text-decoration: none;
+    color: inherit;
+  }  
+
+  .external-link a.content-link.broken {
+    display: none;
+  } 
+
 }
 
 
@@ -470,6 +669,7 @@ div.css-adventure-entry.sheet {
       }
     }
 
+    table.mob tbody tr:first-child
     table.mob tbody tr:first-child {
       background-color: var(--aov-title-font-colour);
       color: white;
@@ -501,20 +701,20 @@ div.css-adventure-entry.sheet {
       color: var(--aov-jnl-sec-col);
     }
 
-    a.content-link {
-      background: none;
-      border: none;
-      border-radius: 0;
-      white-space: pre-wrap;
-      word-break: normal;
-      color: rgb(156, 7, 156);
-      font-weight: bold;
-      margin: 0px;
-      padding: 0px;
-      text-indent: 0px;
-      i {
-        display:none;
-      }
+  a.content-link {
+    background: none;
+    border: none;
+    border-radius: 0;
+    white-space: pre-wrap;
+    word-break: normal;
+    color: rgb(156, 7, 156);
+    font-weight: bold;
+    margin: 0px;
+    padding: 0px;
+    text-indent: 0px;
+    i {
+      display:none;
+    }
   }
 }
 

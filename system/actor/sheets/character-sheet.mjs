@@ -74,6 +74,7 @@ export class AoVCharacterSheet extends AoVActorSheet {
     }
   }
 
+
   /**
    *
    * @param options
@@ -220,14 +221,12 @@ export class AoVCharacterSheet extends AoVActorSheet {
    */
   async _prepareContext (options) {
     let context = await super._prepareContext(options)
-
     //If game setting is for small screen and this is first render set the character sheet size
     if (game.settings.get('aov', 'smallScreen') && options.isFirstRender){
       options.position.height = 600
     } else if (!game.settings.get('aov', 'smallScreen') && options.isFirstRender){
       options.position.height = 950
     }
-
     context.tabs = this._getTabs(options.parts)
     context.persTypeOptions = await AOVSelectLists.persType()
     context.persTypeOptions = Object.assign({ '':'' }, context.persTypeOptions)
@@ -253,8 +252,8 @@ export class AoVCharacterSheet extends AoVActorSheet {
       context.allowEdit = true
     }
 
-
     await this._prepareItems(context)
+    await this._prepareStatus(context);
     return context
   }
 
@@ -303,6 +302,28 @@ export class AoVCharacterSheet extends AoVActorSheet {
     return context
   }
 
+  /**
+   *Handle Actor's Statuses
+   * @param context
+   */  
+  _prepareStatus(context) {
+    context.statusIcons = CONFIG.statusEffects
+      .map((c) => {
+        const hasCondition = this.actor.statuses.has(c.id);
+        return {
+          id: c.id,
+          name: c.name,
+          img: c.img,
+          active: hasCondition,
+          visible: c.visible,
+        };
+      })
+      .reduce((acc, o, index) => {
+        acc[o.id] = o;
+        return acc;
+      }, {});
+  }
+
   //Handle Actor's Items
   /**
    *
@@ -327,7 +348,9 @@ export class AoVCharacterSheet extends AoVActorSheet {
     const runescripts = []
     const seidurs = []
     const histories = []
-
+    const powers = []
+    const divines= []
+    const FAVOURED_LIST = await this._getFavouredSkills()
     //Not strictly items but get farm actors to get thrall items
     for (let farmUuid of this.document.system.farms) {
       let farm = await fromUuid(farmUuid.uuid)
@@ -366,11 +389,12 @@ export class AoVCharacterSheet extends AoVActorSheet {
       }
     }
     context.thrallCount = (await thralls.filter(itm => !itm.died)).length
-
     for (let itm of this.document.items) {
       if (itm.type === 'gear') {
         gear.push(itm)
       } else if (itm.type === 'skill') {
+        itm.system.favoured = await this.checkFavoured(itm, FAVOURED_LIST)
+
         devSkills.push(itm)
         itm.isType = false
         if(this.actor.system.quickstart) {
@@ -394,7 +418,6 @@ export class AoVCharacterSheet extends AoVActorSheet {
         wounds.push(itm)
       } else if (itm.type === 'devotion') {
         devotions.push(itm)
-
       } else if (itm.type === 'family') {
         if (context.isSelectGender) {
           itm.system.genderLabel = game.i18n.localize('AOV.'+itm.system.gender)
@@ -434,6 +457,17 @@ export class AoVCharacterSheet extends AoVActorSheet {
         itm.system.shortDesc = itm.system.description.replace(/(<([^>]+)>)/ig, '')
         itm.system.order = itm.flags.aov?.cidFlag?.id
         histories.push(itm)
+      } else if (itm.type === 'npcpower') {
+        powers.push(itm)
+      } else if (itm.type === 'divine') {
+        itm.system.enrichedDescription = await foundry.applications.ux.TextEditor.implementation.enrichHTML(
+          itm.system.description,
+          {
+            async: true,
+          }
+        )  
+        itm.system.conditionMet = await this.checkDivine(itm)
+        divines.push(itm)
       }
     }
 
@@ -555,9 +589,11 @@ export class AoVCharacterSheet extends AoVActorSheet {
     context.weapons = weapons.sort(function (a, b) {return a.name.localeCompare(b.name)})
     context.armours = armours
     context.runes = runes.sort(function (a, b) {return a.name.localeCompare(b.name)})
+    context.powers = powers.sort(function (a, b) {return a.name.localeCompare(b.name)})    
     context.runescripts = runescripts
     context.seidurs = seidurs
     context.histories = histories
+    context.divines = divines.sort(function (a, b) {return a.name.localeCompare(b.name)})  
   }
 
 
@@ -631,9 +667,8 @@ export class AoVCharacterSheet extends AoVActorSheet {
     if (viewDoc) viewDoc.sheet.render(true)
   }
 
-  //Delete a Farm
   /**
-   *
+   *Delete a Farm
    * @param event
    */
   async #deleteFarm (event) {
@@ -646,6 +681,43 @@ export class AoVCharacterSheet extends AoVActorSheet {
       farms.splice(farmsIndex, 1)
       await this.actor.update({ 'system.farms': farms })
     }
+  }
+
+
+  /**
+  *Get a list of Favoured skills
+  * 
+  */  
+  async _getFavouredSkills() {
+    const devotions = await this.document.items.filter((itm)=> itm.type==='devotion')
+    const results = [];
+    for (const devotion of devotions) {
+      results.push(...devotion.system.favoured.map(itm => itm.cid));
+      if (!['','none'].includes(devotion.system.favouredGroup) ) results.push(devotion.system.favouredGroup);
+    }
+    return results;
+  }
+
+  /**
+   * *Check if skill in FAVOURED list
+   */
+  async checkFavoured(skill, favouredList) {
+    if([...favouredList].includes(skill.flags?.aov?.cidFlag?.id)) return true;
+    if([...favouredList].includes(skill.system.category)) return true;
+    if([...favouredList].includes('mel') && skill.system.weaponType==='melee') return true;
+    if([...favouredList].includes('i.skill.craft' || 'i.skill.'+(game.i18n.localize('AOV.specify')).toLowerCase()) && (skill.flags?.aov?.cidFlag?.id).startsWith('i.skill.craft')) return true;
+    return false;
+  }
+
+  /**
+   * Check worship skill based on Divine Ability
+   */
+  async checkDivine(divine) {
+    let devotion = await this.actor.items.find((itm)=>itm.flags?.aov?.cidFlag?.id === divine.system.devotion)
+    if (!devotion) return false;
+    let worship = await this.actor.items.find((itm)=>itm.flags?.aov?.cidFlag?.id === devotion.system?.skills[0]?.cid)
+    if (!worship) return false;
+    return worship.system.total >= divine.system.minDevotion
   }
 
 }

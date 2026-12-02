@@ -162,7 +162,19 @@
       <a class="icon16">
         <i class="fa-regular {{#if system.common}}fa-square-check{{else}}fa-square{{/if}}"></i>
       </a>
+
     </div>
+
+    {{#if isGM}}
+      <div class="new-row"></div>
+      <br>    
+      <div class="new-row bold" data-tooltip="{{localize 'AOV.restrictedWeaponHint'}}">{{localize 'AOV.restrictedWeapon'}}</div>
+      <div class="centre" data-action="itemToggle" data-property="restricted">
+        <a class="icon16">
+          <i class="fa-regular {{#if system.restricted}}fa-square-check{{else}}fa-square{{/if}}"></i>
+        </a>
+      </div>    
+    {{/if}}
 
     {{#if hasOwner}}
       {{#if isChar}}

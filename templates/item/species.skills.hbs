@@ -1,0 +1,45 @@
+<section class='item tab skills draggable {{tab.cssClass}}' data-group='primary' data-tab='skills'>
+  <br>
+  {{!-- Base Skills --}}
+  <div class="bold">{{ localize "AOV.baseSkillAdj"}}</div>
+  <div class="horizontalboxed {{#if isGM}} droppable {{/if}}" data-collection="baseSkills" data-drag="true">
+    <ol class="item-list">
+      {{#each baseSkills as |item|}}
+        <li class="base-skill-grid" data-item-id="{{item.uuid}}" data-cid="{{item.cid}}">
+          <div class="rollable" data-action="itemView" data-tooltip="{{item.cid}}">{{item.name}}</div>
+          <div class="centre" data-tooltip="{{localize 'PEN.baseSkillMod'}}" >{{#if (gt item.modifier 0)}}+{{/if}}{{item.modifier}}%</div>
+          <div class="">
+            {{#if ../isGM}}
+              <a class="" data-tooltip="{{localize 'AOV.deleteDoc' type=(localize "TYPES.Item.skill")}}"><i class="centre fas fa-trash" data-action="itemDelete"></i></a>
+            {{/if}}
+          </div>
+        </li>
+      {{else}}
+        <div>{{localize 'AOV.dropHere' itemType=(localize "TYPES.Item.skill")}}</div>      
+      {{/each}}
+    </ol>
+  </div>
+  <br>
+
+  {{!-- Powers --}}
+  <div class="bold">{{ localize "AOV.powers"}}</div>
+  <div class="horizontalboxed {{#if isGM}} droppable {{/if}}" data-collection="powers" data-drag="true">
+    <ol class="item-list">
+      {{#each powers as |item|}}
+        <li class="base-skill-grid" data-item-id="{{item.uuid}}" data-cid="{{item.cid}}">
+          <div class="rollable" data-action="itemView" data-tooltip="{{item.cid}}">{{item.name}}</div>
+          <div class="centre" data-tooltip="{{localize 'PEN.baseSkillMod'}}" >{{#if (gt item.modifier 0)}}+{{/if}}{{item.modifier}}%</div>
+          <div class="">
+            {{#if ../isGM}}
+              <a class="" data-tooltip="{{localize 'AOV.deleteDoc' type=(localize "TYPES.Item.npcpower")}}"><i class="centre fas fa-trash" data-action="itemDelete"></i></a>
+            {{/if}}
+          </div>
+        </li>
+      {{else}}
+        <div>{{localize 'AOV.dropHere' itemType=(localize "TYPES.Item.npcpower")}}</div>      
+      {{/each}}
+    </ol>
+  </div>
+  <br>  
+
+</section>

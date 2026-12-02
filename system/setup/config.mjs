@@ -40,6 +40,8 @@ AOV.keysActiveEffects = {
   'system.healing': 'AOV.healingAbbr',
   'system.injure': 'AOV.causeInjury',
   'system.move.penalty': 'AOV.slowed',
-  'system.damageObject': 'AOV.damageObject'
+  'system.damageObject': 'AOV.damageObject',
+  'token.light.bright': 'AOV.lightBright',
+  'token.light.dim': 'AOV.lightDim'
 }
 

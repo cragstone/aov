@@ -371,7 +371,11 @@ export class  AOVCharDevelop {
 
       //If Fishing or Driftwood Farm
       if (['fishing', 'driftwood'].includes(farm.system.farmType)) {
-        let roll = new Roll('2D6')
+        const bonus = await AOVCharCreate.inpValue(game.i18n.localize('AOV.farmBonus'))
+        const bonusValue = Number(bonus.inpvalue)
+        let formula ="2D6" 
+        formula += bonusValue >= 0 ? `+${bonusValue}` : bonusValue;        
+        let roll = new Roll(formula)
         await roll.evaluate()
         await AOVCharDevelop.showDiceRoll(roll)
         result.farmAdjRoll =roll.total
@@ -420,7 +424,8 @@ export class  AOVCharDevelop {
       await mainRoll.evaluate()
       await AOVCharDevelop.showDiceRoll(mainRoll)
       result.rawRoll = mainRoll.total
-      result.mainRoll = mainRoll.total + result.skyrAdj + result.omenAdj + result.farmAdj + result.farmingBns + result.farmPYCirc
+      result.sifsblessing = actor.statuses.has('sifsblessing') ? 50 : 0
+      result.mainRoll = mainRoll.total + result.skyrAdj + result.omenAdj + result.farmAdj + result.farmingBns + result.farmPYCirc + result.sifsblessing
       if (result.mainRoll <= 10) {
         result.outcome = 'famine'
         result.status = -3

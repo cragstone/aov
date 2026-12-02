@@ -48,13 +48,13 @@ export class WeaponSelectDialog extends AOVDialog {
    *
    * @param selectOptions
    */
-  static async create (selectOptions) {
+  static async create (selectOptions, picks) {
     let destination = 'systems/aov/templates/dialog/weaponSelect.hbs'
     let winTitle = game.i18n.format('AOV.selectItem', { type: game.i18n.localize('TYPES.Item.weapon') })
     let data = {
       selectOptions,
       added: 0,
-      picks: 2
+      picks: picks
     }
     const html = await foundry.applications.handlebars.renderTemplate(destination, data)
 

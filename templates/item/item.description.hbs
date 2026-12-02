@@ -4,9 +4,8 @@
 
   {{! Editor for description}}
   <div class="item-notes">
-    {{#if editable}}
-      <prose-mirror name="system.description" data-document-u-u-i-d="{{item.uuid}}" value="{{system.description}}"
-        collaborate="true" toggled="true">
+    {{#if canEdit}}
+      <prose-mirror name="system.description" data-document-u-u-i-d="{{item.uuid}}" value="{{system.description}}" toggled="true">
         {{{enrichedDescription}}}
       </prose-mirror>
     {{else}}

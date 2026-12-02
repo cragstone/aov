@@ -3,13 +3,6 @@ import { AOVSelectLists } from '../../apps/select-lists.mjs'
 import { AOVActiveEffectSheet } from '../../sheets/aov-active-effect-sheet.mjs'
 
 export class AoVWeaponSheet extends AoVItemSheet {
-  /**
-   *
-   * @param options
-   */
-  constructor (options = {}) {
-    super(options)
-  }
 
   static DEFAULT_OPTIONS = {
     classes: ['weapon'],
@@ -25,7 +18,7 @@ export class AoVWeaponSheet extends AoVItemSheet {
     details: { template: 'systems/aov/templates/item/weapon.detail.hbs' },
     description: { template: 'systems/aov/templates/item/item.description.hbs' },
     effects: { template: 'systems/aov/templates/item/item.active-effect.hbs' },
-    gmTab: { template: 'systems/aov/templates/item/item.gmtab.hbs' }
+    gmTab: { template: 'systems/aov/templates/item/item.gmTab.hbs' }
   }
 
   /**
@@ -34,7 +27,10 @@ export class AoVWeaponSheet extends AoVItemSheet {
    */
   async _prepareContext (options) {
     let context = await super._prepareContext(options)
-    context.tabs = this._getTabs(options.parts)
+    if (!this.tabGroups.primary) this.tabGroups.primary = "details";
+    let parts = ['details', 'effects', 'description'];
+    if (game.user.isGM) parts.push("gmTab");
+    context.tabs = this._initTabs("primary", parts);
     context.weaponCatOptions = await AOVSelectLists.getWeaponCategories()
     if (context.system.weaponCat) {
       let weaponCat = await game.aov.cid.fromCID(context.system.weaponCat)
@@ -99,79 +95,17 @@ export class AoVWeaponSheet extends AoVItemSheet {
     return context
   }
 
-  /**
-   *
-   * @param options
-   */
-  _configureRenderOptions (options) {
-    super._configureRenderOptions(options)
-    //Only show GM tab if you are GM
-    options.parts = ['header', 'tabs', 'details', 'effects', 'description']
-    if (game.user.isGM) {
-      options.parts.push('gmTab')
-    }
-  }
-
-  /**
-   *
-   * @param parts
-   */
-  _getTabs (parts) {
-    const tabGroup = 'primary'
-    //Default tab
-    if (!this.tabGroups[tabGroup]) this.tabGroups[tabGroup] = 'details'
-    return parts.reduce((tabs, partId) => {
-      const tab = {
-        cssClass: '',
-        group: tabGroup,
-        id: '',
-        icon: '',
-        label: 'AOV.'
-      }
-      switch (partId) {
-        case 'header':
-        case 'tabs':
-          return tabs
-        case 'details':
-          tab.id = 'details'
-          tab.label += 'details'
-          break
-        case 'effects':
-          tab.id = 'effects'
-          tab.label += 'effects'
-          break
-        case 'description':
-          tab.id = 'description'
-          tab.label += 'description'
-          break
-        case 'gmTab':
-          tab.id = 'gmTab'
-          tab.label += 'gmTab'
-          break
-      }
-      if (this.tabGroups[tabGroup] === tab.id) tab.cssClass = 'active'
-      tabs[partId] = tab
-      return tabs
-    }, {})
-  }
-
-
   //Activate event listeners using the prepared sheet HTML
   /**
    *
    * @param context
-   * @param _options
+   * @param options
    */
-  _onRender (context, _options) {
-    this._dragDrop.forEach((d) => d.bind(this.element))
+  _onRender (context, options) {
+    super._onRender (context, options);
     AOVActiveEffectSheet.activateListeners(this)
     this.element.querySelectorAll('.weapon-type').forEach(n => n.addEventListener('change', this.#weaponType.bind(this)))
   }
-
-
-
-
-  //-----------------------ACTIONS-----------------------------------
 
   //--------------LISTENERS------------------
   //Handle Change in Weapon Type
@@ -193,5 +127,7 @@ export class AoVWeaponSheet extends AoVItemSheet {
       'system.weaponType': newWpnType
     })
   }
+
+  //-----------------------ACTIONS-----------------------------------
 
 }

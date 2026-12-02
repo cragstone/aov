@@ -1,5 +1,28 @@
 <section class='character tab effects {{tab.cssClass}}' data-group='primary' data-tab='effects'>
 
+  {{!-- Status Effects --}}
+  <ol class="gear-list">
+    <div class="effects-grid gear-header primBackCol">
+      <div class="diff-label left">{{localize 'AOV.statuses'}}</div>
+    </div>
+     <div class="status-effects-header">
+      {{#each statusIcons as |status|}}
+        {{#if status.visible}}
+          <div class="status-effects-grid" data-effect-id="{{ status.id }}" data-effect-uuid="{{ status.uuid }}">
+            <div>{{localize status.name}}</div>
+            <div class="centre" data-action="toggleStatus" data-property={{status.id}}><a class="icon16">
+            {{#if status.active}}
+              <i class="fa-regular fa-square-check"></i></a></div>
+            {{else}}
+              <i class="fa-regular fa-square"></i></a></div>
+            {{/if}} 
+          </div>  
+        {{/if}}
+      {{/each}}
+    </div>  
+    <br>
+  </ol>
+
   {{!-- All Active Effects --}}
   <ol class="gear-list">
     <div class="effects-grid gear-header {{#if singleColour}}primBackCol{{else}}terBackCol{{/if}}">

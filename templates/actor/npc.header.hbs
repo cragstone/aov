@@ -328,13 +328,11 @@
               <li class='item npc-power-row' data-item-id='{{item._id}}' data-drag='true' data-document-class='Item'>
                 {{#if ../isLocked}}
                   <div class="rollable truncate" data-tooltip="{{item.name}}" data-action='viewDoc'>{{item.name}}</div>
-                  <div class="truncate"  data-tooltip="{{item.system.description}}">{{item.system.description}}</div>
                 {{else}}
                   <div class="skill-inline"><input class="skillDev-input left" name='itemName'
                     type='text' value='{{item.name}}' data-field="itemName"></div>
-                  <div class="skill-inline"><input class="skillDev-input" name='system.powerDescription'
-                    type='text' value='{{item.system.description}}' data-field="powerDescription"/></div>
                 {{/if}}
+                <div class="truncate"  data-tooltip="{{{item.system.description}}}">{{{item.system.description}}}</div>                
                 {{#unless ../isLocked}}
                     <a class='item-delete centre' data-tooltip='{{localize "AOV.deleteDoc" type=(localize "TYPES.Item.hitloc")}}'
                       data-action="deleteDoc">

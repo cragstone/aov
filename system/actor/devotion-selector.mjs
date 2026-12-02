@@ -60,11 +60,13 @@ export class DevotionSelectDialog extends AOVDialog {
    */
   static async create (selectOptions) {
     let destination = 'systems/aov/templates/dialog/devotionSelect.hbs'
+    let listLength = selectOptions.length-1
     let winTitle = game.i18n.format('AOV.selectItem', { type: game.i18n.localize('TYPES.Item.devotion') })
     let data = {
       selectOptions,
       added: 0,
-      picks: 3
+      picks: Math.min(3, listLength),
+      listLength
     }
     const html = await foundry.applications.handlebars.renderTemplate(destination, data)
 
@@ -74,17 +76,23 @@ export class DevotionSelectDialog extends AOVDialog {
           window: { title: winTitle },
           form: { closeOnSubmit: false },
           title: winTitle,
+          position: {
+            width: 550
+          },
+          window: {
+            resizable: true
+          },
           content: html,
           data,
           buttons:[{
             label: game.i18n.localize('AOV.confirm'),
             callback: (event, button, dialog) => {
-              if (dialog.options.data.added < dialog.options.data.picks) {
-                button.disabled = true
-              } else {
+              //if (dialog.options.data.added < dialog.options.data.picks) {
+              //  button.disabled = true
+              //} else {
                 dialog.options.form.closeOnSubmit = true
                 return resolve(button.form.elements)
-              }
+              //}
             }
           }]
         }

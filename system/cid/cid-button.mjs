@@ -7,7 +7,7 @@ export function addCIDSheetHeaderButton (headerButtons, sheet) {
   const sheetCID = sheet.object.flags?.aov?.cidFlag
   const noId = (typeof sheetCID === 'undefined' || typeof sheetCID.id === 'undefined' || sheetCID.id === '')
   const CIDEditorButton = {
-    class: (noId ? 'edit-cid-warning' : 'edit-cid-exisiting'),
+    class: (noId ? 'edit-cid-warning' : 'edit-cid-existing'),
     label: 'AOV.CIDFlag.id',
     icon: 'fas fa-fingerprint',
     onclick: () => {

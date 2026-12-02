@@ -11,9 +11,19 @@ export default class AOVSpeciesModel extends AOVItemBaseModel {
     const schema = super.defineSchema()
 
     schema.hitlocs = new fields.ArrayField(new fields.DataField(), { initial: [] })
+    schema.powers = new fields.ArrayField(new fields.DataField(), { initial: [] })    
     schema.description = new fields.StringField({ required: true, blank: true })
     schema.gmNotes = new fields.StringField({ required: true, blank: true })
-
+    schema.mythic = new fields.BooleanField({ initial: false }) //Is this a mythic race    
+    schema.movement = new fields.NumberField({ ...requiredInteger, initial: 10 }) //Movement      
+    schema.baseSkills = new fields.ArrayField(
+      new fields.SchemaField({
+        name: new fields.StringField({}),
+        cid: new fields.StringField({}),
+        uuid: new fields.DocumentUUIDField({ type: "Item" }),
+        modifier: new fields.StringField({})
+      })
+    )      
     // Iterate over ability names and create a new SchemaField for each.
     schema.abilities = new fields.SchemaField(Object.keys(CONFIG.AOV.abilities).reduce((obj, ability) => {
       obj[ability] = new fields.SchemaField({

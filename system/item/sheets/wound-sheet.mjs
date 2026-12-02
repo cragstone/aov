@@ -31,7 +31,9 @@ export class AoVWoundSheet extends AoVItemSheet {
    */
   async _prepareContext (options) {
     let context = await super._prepareContext(options)
-    context.tabs = this._getTabs(options.parts)
+    if (!this.tabGroups.primary) this.tabGroups.primary = "details";
+    let parts = ['details'];
+    context.tabs = this._initTabs("primary", parts);
 
     if (context.hasOwner) {
       let actorId = this.item.parent._id
@@ -41,9 +43,9 @@ export class AoVWoundSheet extends AoVItemSheet {
       }
       context.hitLocs = await AOVSelectLists.getHitLocOptions(actor)
     }
-    context.effects = AOVActiveEffectSheet.getItemEffectsFromSheet(this.document)
-    const changesActiveEffects = AOVActiveEffectSheet.getEffectChangesFromSheet(this.document)
-    context.effectChanges = changesActiveEffects.effectChanges
+    //context.effects = AOVActiveEffectSheet.getItemEffectsFromSheet(this.document)
+    //const changesActiveEffects = AOVActiveEffectSheet.getEffectChangesFromSheet(this.document)
+    //context.effectChanges = changesActiveEffects.effectChanges
     return context
   }
 
@@ -57,45 +59,14 @@ export class AoVWoundSheet extends AoVItemSheet {
     return context
   }
 
-  /**
-   *
-   * @param parts
-   */
-  _getTabs (parts) {
-    const tabGroup = 'primary'
-    //Default tab
-    if (!this.tabGroups[tabGroup]) this.tabGroups[tabGroup] = 'details'
-    return parts.reduce((tabs, partId) => {
-      const tab = {
-        cssClass: '',
-        group: tabGroup,
-        id: '',
-        icon: '',
-        label: 'AOV.'
-      }
-      switch (partId) {
-        case 'header':
-        case 'tabs':
-          return tabs
-        case 'details':
-          tab.id = 'details'
-          tab.label += 'details'
-          break
-      }
-      if (this.tabGroups[tabGroup] === tab.id) tab.cssClass = 'active'
-      tabs[partId] = tab
-      return tabs
-    }, {})
-  }
-
-
   //Activate event listeners using the prepared sheet HTML
   /**
    *
    * @param context
-   * @param _options
+   * @param options
    */
-  _onRender (context, _options) {
+  _onRender (context, options) {
+    super._onRender(context,options)
   }
 
 

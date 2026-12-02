@@ -219,7 +219,7 @@ export class CIDEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       'flags.aov.cidFlag.lang': lang,
       'flags.aov.cidFlag.priority': priority
     })
-    const html = $(this.document.sheet.element).find('header.window-header .edit-cid-warning,header.window-header .edit-cid-exisiting')
+    const html = $(this.document.sheet.element).find('header.window-header .edit-cid-warning,header.window-header .edit-cid-existing')
     if (html.length) {
       html.css({
         color: (guess ? 'var(--color-text-light-highlight)' : 'red')
@@ -244,7 +244,7 @@ export class CIDEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       'flags.aov.cidFlag.lang': lang,
       'flags.aov.cidFlag.priority': priority
     })
-    const html = $(this.document.sheet.element).find('header.window-header .edit-cid-warning,header.window-header .edit-cid-exisiting')
+    const html = $(this.document.sheet.element).find('header.window-header .edit-cid-warning,header.window-header .edit-cid-existing')
     if (html.length) {
       html.css({
         color: (id ? 'var(--color-text-light-highlight)' : 'red')

@@ -31,6 +31,14 @@ export class AOVRollType {
       } else if (event.altKey) {
         cardType = CardType.OPPOSED
       }
+    } else if (detail.property === 'npcpower') {
+      rollType = RollType.POWER
+      skillId = detail.skillId
+      if (ctrlKey) {
+        cardType = CardType.AUGMENT
+      } else if (event.altKey) {
+        cardType = CardType.OPPOSED
+      }
     } else if (detail.property === 'passion') {
       rollType = RollType.PASSION
       skillId = detail.skillId
@@ -72,7 +80,8 @@ export class AOVRollType {
       token: actor.token,
       characteristic,
       skillId,
-      origID: game.user._id
+      origID: game.user._id,
+      alias: detail.alias
     })
   }
 }

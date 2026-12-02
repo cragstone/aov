@@ -1,5 +1,18 @@
 <section class='item tab details draggable {{tab.cssClass}}' data-group='primary' data-tab='details'>
   <br>
+  <div class="gear-detail-grid">
+    <div class="new-row bold" data-tooltip="{{localize 'AOV.mythicCreatureHint'}}">{{localize 'AOV.mythicCreature'}}</div>
+    <div class="centre" {{#if canEdit}} data-action="itemToggle"{{/if}} data-property="mythic">
+      <a class="icon16">
+        <i class="fa-regular {{#if system.mythic}}fa-square-check{{else}}fa-square{{/if}}"></i>
+      </a>
+    </div>
+  </div>
+  <div class="gear-detail-grid">
+    <div class="new-row bold">{{localize 'AOV.mr'}}</div>
+    <input class="gear-input" name='system.movement' type='number' {{#unless isGM}}disabled{{/unless}} value='{{item.system.movement}}'/>
+  </div>
+  <br>    
   <div class="species-abilities-grid">
     <div class="ability-cell bold">{{localize 'AOV.charAbbr'}}</div>
     <div class="ability-cell bold centre">{{localize 'AOV.dice'}}</div>
@@ -23,22 +36,21 @@
 
   {{!-- Selected Hit Locations --}}
   <div class="bold">{{ localize "AOV.hitLocations"}}</div>
-  <div class="horizontalboxed {{#if isGM}} droppable {{/if}}" data-drag="true">
+  <div class="horizontalboxed {{#if isGM}} droppable {{/if}}" data-drag="true" data-collection="hitlocs">
     <ol class="item-list">
-      {{#unless hasLocs}}
-        <div>{{localize 'AOV.dropHere' itemType=(localize "TYPES.Item.hitloc")}}</div>
-      {{/unless}}
       {{#each hitLocs as |item|}}
-        <li class="item flexrow" data-item-id="{{item.uuid}}" data-cid="{{item.cid}}">
+        <li class="flexrow" data-item-id="{{item.uuid}}" data-cid="{{item.cid}}">
           <div class="item-name flexrow">
-            <div class="item-view font14" data-tooltip="{{item.cid}}">{{item.name}}</div>
+            <div class="rollable" data-action="itemView" data-tooltip="{{item.cid}}">{{item.name}}</div>
           </div>
-          <div class="item-controls">
+          <div class="">
             {{#if ../isGM}}
-              <a class="item-control item-delete" data-tooltip="{{localize 'AOV.deleteDoc' type=(localize "TYPES.Item.hitloc")}}"><i class="fas fa-trash"></i></a>
+              <a class="" data-action="itemDelete" data-tooltip="{{localize 'AOV.deleteDoc' type=(localize "TYPES.Item.hitloc")}}"><i class="fas fa-trash"></i></a>
             {{/if}}
           </div>
         </li>
+      {{else}}
+        <div>{{localize 'AOV.dropHere' itemType=(localize "TYPES.Item.hitloc")}}</div>        
       {{/each}}
     </ol>
   </div>

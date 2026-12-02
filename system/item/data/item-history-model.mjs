@@ -21,7 +21,4 @@ export default class AOVHistoryModel extends AOVItemBaseModel {
     return schema
   }
 
-
-
-
 }

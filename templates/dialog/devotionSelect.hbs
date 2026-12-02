@@ -10,27 +10,30 @@
 
 
   <div class="gear-detail-grid">
+      <div class="new-row bold" style="margin-bottom:5px;">{{localize 'AOV.devotionBonus' bonus=70 }}</div>
+      <div class="" style ="grid-column: 2/4;">
+        <select class="gear-input selector option-1" data-adj=70 data-handle-change name="option1">
+          {{selectOptions selectOptions valueAttr="id" labelAttr="name"}}
+        </select>
+      </div>
 
-    <div class="new-row bold" style="margin-bottom:5px;">{{localize 'AOV.devotionBonus' bonus=70 }}</div>
-    <div class="">
-      <select class="gear-input selector option-1" data-adj=70 data-handle-change name="option1">
-        {{selectOptions selectOptions valueAttr="id" labelAttr="name"}}
-      </select>
-    </div>
+    {{#if (gt listLength 1)}}
+      <div class="new-row bold" style="margin-bottom:5px;">{{localize 'AOV.devotionBonus' bonus=20}}</div>
+      <div class="" style ="grid-column: 2/4;">
+        <select class="gear-input selector option-2" data-adj=20 data-handle-change name="option2">
+          {{selectOptions selectOptions valueAttr="id" labelAttr="name"}}
+        </select>
+      </div>
+    {{/if}}
 
-    <div class="new-row bold" style="margin-bottom:5px;">{{localize 'AOV.devotionBonus' bonus=20}}</div>
-    <div class="">
-      <select class="gear-input selector option-2" data-adj=20 data-handle-change name="option2">
-        {{selectOptions selectOptions valueAttr="id" labelAttr="name"}}
-      </select>
-    </div>
-
-    <div class="new-row bold" style="margin-bottom:5px;">{{localize 'AOV.devotionBonus' bonus=10}}</div>
-    <div class="">
-      <select class="gear-input selector option-3" data-adj=10 data-handle-change name="option3">
-        {{selectOptions selectOptions valueAttr="id" labelAttr="name"}}
-      </select>
-    </div>
+    {{#if (gt listLength 2)}}
+      <div class="new-row bold" style="margin-bottom:5px;">{{localize 'AOV.devotionBonus' bonus=10}}</div>
+      <div class="" style ="grid-column: 2/4;">
+        <select class="gear-input selector option-3" data-adj=10 data-handle-change name="option3">
+          {{selectOptions selectOptions valueAttr="id" labelAttr="name"}}
+        </select>
+      </div>
+    {{/if}}
 
     </div>
   <br>

@@ -27,6 +27,7 @@ export default class AOVWeaponModel extends AOVItemBaseModel {
     schema.common = new fields.BooleanField({ initial: true }) //Is this a common weapon (can be selected as a starter weapon)
     schema.npcBase = new fields.NumberField({ ...requiredInteger, initial: 0 })   //NPC Attack% - rather than linking to skill
     schema.special = new fields.BooleanField({ initial: false }) //Special damage indicator
+    schema.restricted = new fields.BooleanField({ initial: false }) //Special restricted weapon not available via usual weapon selection options
     return schema
   }
 

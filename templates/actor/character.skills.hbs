@@ -43,7 +43,7 @@
             <div></div>
             <div class='gear-name centre upper'>{{item.system.total}}</div>
           {{else}}
-            <div class="new-row gear-name left rollable" data-tooltip='{{localize "AOV.viewDoc" type=(localize "TYPES.Item.skill")}}'
+            <div class="new-row gear-name left rollable {{#if item.system.favoured}}favoured{{/if}}" data-tooltip='{{localize "AOV.viewDoc" type=(localize "TYPES.Item.skill")}}{{#if item.system.favoured}}{{localize 'AOV.favoured'}}{{/if}}'
               data-action='viewDoc'>{{item.system.label}}</div>
             {{#unless item.system.noXP}}
               <div class='gear-name centre' data-action="itemToggle" data-property="xpCheck"><a>
@@ -82,8 +82,9 @@
         <div class='centre'>{{localize 'AOV.category'}}</div>
         <div class='centre'>{{localize 'AOV.base'}}</div>
         <div class='centre'>{{localize 'AOV.exp'}}</div>
+        <div class='centre' data-tooltip="{{localize 'TYPES.Item.species'}}">{{localize 'AOV.speciesAbbr'}}</div>
         <div class='centre' data-tooltip="{{localize 'AOV.homeland'}}">{{localize 'AOV.homelandAbbr'}}</div>
-        <div class='centre' data-tooltip="{{localize 'TYPES.Item.hisotry'}}">{{localize 'AOV.historyAbbr'}}</div>
+        <div class='centre' data-tooltip="{{localize 'TYPES.Item.history'}}">{{localize 'AOV.historyAbbr'}}</div>
         <div class='centre' data-tooltip="{{localize 'AOV.personal'}}">{{localize 'AOV.personalAbbr'}}</div>
         <div class='centre' data-tooltip="{{localize 'TYPES.Item.devotion'}}">{{localize 'AOV.devotionAbbr'}}</div>
         <div class='centre' data-tooltip="{{localize 'AOV.effects'}}">{{localize 'AOV.effectsShort'}}</div>
@@ -100,6 +101,8 @@
               type='number' value='{{item.system.base}}' data-field="base"/></div>
             <div class='gear-name centre right-line skill-inline'><input class="skillDev-input centre" name='system.xp'
               type='number' value='{{item.system.xp}}' data-field="xp"/></div>
+            <div class='gear-name centre right-line skill-inline {{#unless (eq item.system.species 0)}}secBackCol{{/unless}}'><input class="skillDev-input centre" name='system.species'
+              type='number' value='{{item.system.species}}' data-field="species"/></div>
             <div class='gear-name centre right-line skill-inline {{#unless (eq item.system.home 0)}}secBackCol{{/unless}}'><input class="skillDev-input centre" name='system.home'
               type='number' value='{{item.system.home}}' data-field="home"/></div>
             <div class='gear-name centre right-line skill-inline {{#unless (eq item.system.history 0)}}secBackCol{{/unless}}'><input class="skillDev-input centre" name='system.history'
@@ -120,6 +123,7 @@
             <div class='gear-name centre right-line'>{{item.system.base}}</div>
             <div class='gear-name centre right-line skill-inline'><input class="skillDev-input centre" name='system.xp'
               type='number' value='{{item.system.xp}}' data-field="xp"/></div>
+            <div class='gear-name centre right-line {{#unless (eq item.system.species 0)}}secBackCol{{/unless}}'>{{item.system.species}}</div>              
             <div class='gear-name centre right-line {{#unless (eq item.system.home 0)}}secBackCol{{/unless}}'>{{item.system.home}}</div>
             <div class='gear-name centre right-line {{#unless (eq item.system.history 0)}}secBackCol{{/unless}}'>{{item.system.history}}</div>
             <div class='gear-name centre right-line {{#unless (eq item.system.pers 0)}}secBackCol{{/unless}}'>{{item.system.pers}}</div>

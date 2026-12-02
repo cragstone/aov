@@ -16,3 +16,17 @@
 .combat-tracker-header {
   border-bottom: 2px solid var(--aov-primary-font-colour);
 }
+
+figure.paused {
+  height: 200px;
+}
+
+#pause {
+  img {
+    height: 150px;
+    width: 150px;
+  }
+  figcaption {
+    font-size: 28px;
+  }
+}
