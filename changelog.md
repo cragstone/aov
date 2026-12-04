@@ -10,6 +10,10 @@
 - You can make rolls on Powers from the Magic Tab.
 - Devotions have added Favoured Skills and Favoured Skill Groups.  Such skills are shown in green and underlined on the character sheet
 - Negative Damage Bonuses are not applied to Natural Weapons per Age of Vikings Companion
+- Status Effects added to Characters and NPCs
+- NPC Beserker option now replaced by a Status Effect
+- Character HP, AP, MP and HR Bonuses option replaced with Active Effects instead.
+- NPC sheets have had an update
 
 ## 14.7
 -Hotfix for a typo in base-item-sheet

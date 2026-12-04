@@ -26,9 +26,10 @@ export default function (application, element, context, options) {
     event.preventDefault()
     const submitData = application._processFormData(null, application.form, new foundry.applications.ux.FormDataExtended(application.form))
     const changes = Object.values(submitData.system?.changes ?? {})
+    console.log(application.document.system.schema.fields.changes.element.getInitialValue())
     const initial = application.document.system.schema.fields.changes.element.getInitialValue()
     initial.key = event.currentTarget.value
-    event.currentTarget.value = ''
+    event.currentTarget.value = ""
     changes.push(initial)
     return application.submit({
       updateData: {

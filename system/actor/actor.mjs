@@ -573,10 +573,10 @@ export class AOVActor extends Actor {
       powBonus--
     }
     maxHP = Math.max(maxHP + sizBonus + powBonus, 1)
-    if (actorData.system.beserkerStat || actorData.statuses.has('berserk')) {
+    if (actorData.statuses.has('berserk')) {
       maxHP = maxHP * 2
     }
-    maxHP = maxHP + actorData.system.hp.bonus + (actorData.system.hp.effects ?? 0)
+    maxHP = maxHP + (actorData.system.hp.effects ?? 0)
     return maxHP
   }
 
@@ -587,7 +587,7 @@ export class AOVActor extends Actor {
    */
   static _calcMaxMP (systemData) {
     let maxMP = systemData.abilities.pow.total
-    maxMP = maxMP + systemData.mp.bonus + (systemData.mp.effects ?? 0)
+    maxMP = maxMP + (systemData.mp.effects ?? 0)
     return maxMP
   }
 

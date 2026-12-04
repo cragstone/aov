@@ -1,0 +1,27 @@
+<section class='npc tab gear {{tab.cssClass}}' data-group='primary' data-tab='gear'>
+
+    {{!Gear Section}}
+      <ol class='npc-skill-grid'>
+        <div class='npc-gear-row primBackCol'>
+          <div class="bold">{{localize 'TYPES.Item.gear'}}</div>
+            {{#if @root.editable}}
+              <a class='item-control item-create' data-tooltip='{{localize "AOV.createDoc" type=(localize "TYPES.Item.gear")}}'
+                data-action='createDoc' data-document-class='Item' data-type='gear'>
+                <i class='fas fa-plus'></i>
+              </a>
+            {{/if}}
+          </div>
+        </div>
+        {{#each gears as |item id|}}
+            <li class='item npc-gear-row' data-item-id='{{item._id}}' data-drag='true' data-document-class='Item'>
+              {{#if ../isLocked}}
+                <div class="rollable truncate new-row" data-tooltip="{{item.name}}" data-action='viewDoc'>{{item.name}}</div>
+              {{else}}
+                <div class="skill-inline new-row"><input class="skillDev-input left" name='itemName'
+                  type='text' value='{{item.name}}' data-field="itemName"></div>
+              {{/if}}
+            </div>
+          </li>
+        {{/each}}
+      </ol>
+</section>
