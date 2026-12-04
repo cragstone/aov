@@ -45,13 +45,11 @@ export default class AOVActorBaseModel extends AOVDataModel {
     schema.alphaSkills = new fields.BooleanField({ initial: false })  //Flag to list the skills in alphabetical order
     schema.showRunes = new fields.BooleanField({ initial: true })  //Flag to show the runes
     schema.parryBonus = new fields.NumberField({ ...requiredInteger, initial: 0  })  //Parry Bonus
-    schema.apBonus = new fields.NumberField({ ...requiredInteger, initial: 0  })  //AP Bonus to all hit locations
+    schema.apBonus = new fields.NumberField({ ...requiredInteger, initial: 0, persisted: false  })  //AP Bonus to all hit locations
     schema.apBestow = new fields.NumberField({ ...requiredInteger, initial: 0  })  //AP Override to all hit locations
     schema.apTemp = new fields.NumberField({ ...requiredInteger, initial: 0  })  //Extreme Temperature 'armour points'    
-    schema.hrBonus = new fields.NumberField({ ...requiredInteger, initial: 0 }) // Healing Rate Bonus
+    schema.hrBonus = new fields.NumberField({ ...requiredInteger, initial: 0, persisted: false }) // Healing Rate Bonus
     schema.hrAdjust = new fields.NumberField({ required: true, nullable: false, integer: false, initial: 1 }) // Healing Rate Multiplier
-    schema.beserkerOpt = new fields.BooleanField({ initial: false })  //Can the actor go beserk
-    schema.beserkerStat = new fields.BooleanField({ initial: false })  //Is the actor go beserk
     schema.powResist = new fields.NumberField({ ...requiredInteger, initial: 0 })  //Magical Defence bonus
     schema.parryBonus = new fields.NumberField({ ...requiredInteger, initial: 0 })  //Parry bonus
     schema.sizSpecial = new fields.NumberField({ ...requiredInteger, initial: 0 })  //Reverse SIZ adjustment for HP Calc,

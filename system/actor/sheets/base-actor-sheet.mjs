@@ -70,7 +70,6 @@ export class AoVActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       vadprod: this._vadprod,
       aging: this._aging,
       familyroll: this._familyroll,
-      npcSections: this._npcSections,
       addWound: this._addWound,
       openWiki: this._openWiki,
       wyrd: this._spendWyrd,
@@ -127,7 +126,6 @@ export class AoVActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       system: this.actor.system,
       isLocked: this.actor.system.locked,
       isLinked: this.actor.prototypeToken?.actorLink === true,
-      isSynth: this.actor.isToken,
       singleColour: game.settings.get('aov', 'singleColourBar'),
       isDevelop: game.settings.get('aov', 'developmentEnabled'),
       isCreate: game.settings.get('aov', 'createEnabled'),
@@ -135,6 +133,24 @@ export class AoVActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       isSelectGender: game.settings.get('aov', 'binaryGender'),
       showLogo: game.settings.get('aov', 'showLogo')
     }
+  }
+
+  /**
+   * Name the tabs
+   * @param group  - tab group name
+   * @param tabNames - tabs to be shown
+   */
+  _initTabs (group, tabNames) {
+    const tabs = {};
+    tabNames.forEach((name) => {
+      tabs[name] = {
+        cssClass: this.tabGroups[group] === name ? 'active' : '',
+        group,
+        id: name,
+        label: `AOV.Tabs.${name}`
+      };
+    });
+    return tabs;
   }
 
 
@@ -311,7 +327,7 @@ export class AoVActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     if(!doc) {return}
     let preventDel = target.dataset.preventdel ?? 'false'
     if (event.ctrlKey && preventDel !='true') {
-      if (['armour', 'devotion', 'family', 'gear', 'history', 'npcpower', 'passion', 'rune', 'runescript', 'seidur', 'skill', 'weapon'].includes(doc.type)) {
+      if (['armour', 'devotion', 'family', 'gear', 'history', 'npcpower', 'passion', 'rune', 'runescript', 'seidur', 'skill', 'weapon', 'hitloc'].includes(doc.type)) {
         const confirmation = await AOVDialog.confirm({
           window: { title: game.i18n.format('AOV.deleteDoc', { type: game.i18n.localize('TYPES.Item.'+doc.type) }) },
 
@@ -367,7 +383,7 @@ export class AoVActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     event.stopPropagation()
     let checkProp={}
     let prop = target.dataset.property
-    if (['locked', 'uncommon', 'alphaSkills', 'showRunes', 'beserkerOpt', 'beserkerStat', 'hitlocView', 'skillView', 'weaponView', 'powerView', 'equipView', 'passionView', 'devotionView', 'effectView', 'quickstart'].includes(prop)) {
+    if (['locked', 'uncommon', 'alphaSkills', 'showRunes', 'quickstart'].includes(prop)) {
       checkProp = { [`system.${prop}`]: !this.actor.system[prop] }
     } else {
       return
@@ -803,29 +819,6 @@ export class AoVActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     }
   }
 
-  //Expand-Collapse NPC sections
-  /**
-   *
-   * @param event
-   * @param target
-   */
-  static async _npcSections (event, target) {
-    let prop = target.dataset.property
-    let status = true
-    if (prop === 'collapse') {
-      status = false
-    }
-    await this.actor.update ({
-      'system.hitlocView': status,
-      'system.skillView': status,
-      'system.weaponView': status,
-      'system.powerView': status,
-      'system.equipView': status,
-      'system.passionView': status,
-      'system.devotionView': status,
-      'system.effectView': status
-    })
-  }
 
   //Add a Wound from a hit location
   /**

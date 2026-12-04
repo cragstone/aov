@@ -14,14 +14,6 @@ export default class AOVNPCModel extends AOVActorBaseModel {
     schema.persType = new fields.StringField({ required: true, blank: true })
     schema.tabView = new fields.StringField({ required: true, blank: true, initial: '1' })
     schema.noteView = new fields.BooleanField({ initial: false }) //Show NPC notes tab
-    schema.skillView = new fields.BooleanField({ initial: true }) //Expand NPC skills
-    schema.hitlocView = new fields.BooleanField({ initial: true }) //Expand NPC hitlocations
-    schema.weaponView = new fields.BooleanField({ initial: true }) //Expand NPC weapons
-    schema.powerView = new fields.BooleanField({ initial: true }) //Expand NPC powers
-    schema.equipView = new fields.BooleanField({ initial: true }) //Expand NPC equipment
-    schema.passionView = new fields.BooleanField({ initial: true }) //Expand NPC passions
-    schema.devotionView = new fields.BooleanField({ initial: true }) //Expand NPC devotions
-    schema.effectView = new fields.BooleanField({ initial: true }) //Expand NPC active effects
     schema.spiritAn = new fields.StringField({ required: true, blank: true })
     schema.status = new fields.SchemaField ({
         debilitated: new fields.BooleanField({ initial: false }),

@@ -6,10 +6,13 @@
 
 .npc-notes .prosemirror,
 .npc-notes prose-mirror {
-  min-height: 550px;
+  min-height: 600px;
   height: 100%;
   width: 335px;
   color: var(--aov-primary-font-colour);
+  .source-editor {
+    height: 550px;
+  }
 }
 
 .ship-notes .prosemirror,

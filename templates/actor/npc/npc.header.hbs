@@ -1,0 +1,95 @@
+{{! Sheet Header }}
+<header class='npc sheet-header draggable'>
+  <div class="npc-header">
+
+    {{!Character Name}}
+    <div class="npcNameHeader">
+      <div class='header-fields npcName-grid'>
+        <div class="bold">{{localize 'AOV.name'}}</div>
+        <div class='document-name'><input class="stat-input" name='name' type='text' value='{{actor.name}}' /></div>
+      <div class="status-bar">
+        {{#each statusIcons as |status id|}}
+          {{#if status.active}}
+            <a data-tooltip="{{status.name}}" style="margin-right:5px;"><img class="centre icon-img" src={{status.img}}/ height="25px" width="25px"> </a>
+          {{/if}}
+        {{/each}}
+      </div>
+      </div>
+    </div>
+
+    {{!Logo}}
+    <div>
+      {{#if showLogo}}
+        <img class="img-centre aovlogo">
+      {{/if}}
+    </div>
+
+    {{!Icons}}
+    <div class="right">
+      {{#if isLocked}}
+        <div><a class="icon15 terIcon" data-action="toggleActor" data-property="locked" data-tooltip='{{localize "AOV.unlock"}}'>
+          <i class="fas fa-lock"></i>
+        </a></div>
+      {{else}}
+        <div><a class="icon15 terIcon" data-action="toggleActor" data-property="locked" data-tooltip='{{localize "AOV.lock"}}'>
+          <i class="fas fa-lock-open"></i>
+        </a></div>
+      {{/if}}
+      {{#if isLinked}}
+        <div><a class="icon15 terIcon" data-tooltip='{{localize "AOV.linked"}}'><i class="fas fa-link"></i></a></div>
+      {{else}}
+        <div><a class="icon15 terIcon" data-tooltip='{{localize "AOV.unlinked"}}'><i class="fas fa-link-slash"></i></a></div>
+      {{/if}}
+      <div>
+        <a class="icon15 secIcon" data-tooltip="{{ localize 'AOV.viewNotes' }}" data-action="noteView"> <i class="mediumIcon fas fa-scroll"></i></a>
+      </div>      
+    </div>
+  </div>
+
+  <div class="npcHeader">
+      <div class="npc-stats-grid">
+        {{#each system.abilities as |ability key|}}
+          <div class="ability-cell bold">{{ability.label}}</div>
+          {{#if ../isLocked}}
+            <div class="ability-cell centre terIcon rollable bottom-line" data-action="diceroll" data-property="ability" data-characteristic="{{key}}" data-tooltip="AOV.rolls.abilityRoll">{{ability.total}}</div>
+          {{else}}
+            <div class="ability-cell"><input class="stat-input" name='system.abilities.{{key}}.value' type='text' value='{{ability.value}}' /></div>
+          {{/if}}
+        {{/each}}
+      </div>
+
+      <div class="npc-ability-grid">
+        <div>&nbsp</div>
+        <div class="ability-cell left bold" data-tooltip="{{localize 'AOV.hp'}}">{{localize 'AOV.hpAbbr'}}</div>
+        <div class="ability-cell centre terIcon">{{system.hp.value}}</div>
+        <div class="ability-cell centre"> / </div>
+        <div class="ability-cell centre terIcon">{{system.hp.max}}</div>
+
+        <div>&nbsp</div>
+        <div class="ability-cell left bold" data-tooltip="{{localize 'AOV.mp'}}">{{localize 'AOV.mpAbbr'}}</div>
+        <div class="ability-cell centre terIcon"><input class="stat-input" name='system.mp.value' type='number' value='{{system.mp.value}}' /></div>
+        <div class="ability-cell centre"> / </div>
+        <div class="ability-cell centre terIcon">{{system.mp.availMax}}</div>
+
+        <div>&nbsp</div>
+        <div class="ability-cell left bold" data-tooltip="{{localize 'AOV.dmgBonus'}}">{{localize 'AOV.dmgBonusAbbr'}}</div>
+        <div class="ability-cell centre terIcon" style="grid-column: 3 / 6;">{{system.dmgBonus}}</div>
+
+        <div>&nbsp</div>
+        <div class="ability-cell left bold" data-tooltip="{{localize 'AOV.mr'}}">{{localize 'AOV.mrAbbr'}}</div>
+        {{#if isLocked}}
+          <div class="ability-cell centre terIcon" style="grid-column: 3 / 6;">{{system.movement}}</div>
+        {{else}}
+          <div class="ability-cell centre terIcon" style="grid-column: 3 / 6;">
+            <input class="stat-input" name='system.movement' type='text' value='{{system.movement}}'/>
+          </div>
+        {{/if}}
+      </div>
+
+    {{!Image Section}}
+    <div>
+      <img class='' src='{{actor.img}}' data-edit='img' data-action='onEditImage' height='75' width='75' />
+    </div>
+  </div>
+
+</header>

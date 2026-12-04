@@ -121,7 +121,7 @@ body.theme-dark.application .aov,
   --character-sheet-tab-red: url('../art-assets/ribbon-red.svg');
   --character-sheet-tab-yellow: url('../art-assets/ribbon-yellow.svg');
   --active-effect-aura: url('../art-assets/aura.svg');
-  --aov-table-row-colour-even: rgba(0,0,0,0.1);
+  --aov-table-row-colour-even: rgba(255,215,215,0.3);
   --aov-table-row-colour-odd: transparent;
   --aov-background: url('../art-assets/darkstone.jpg');
   --aov-logo: url('../art-assets/npc_logo_dark.png');
@@ -1147,6 +1147,32 @@ button.resolve.cardbutton {
 .aov .strikethrough {
   text-decoration: line-through;
   text-decoration-style: double;
+}
+
+
+.aov a.content-link{
+  background: none;
+  border: none;
+  border-radius: 0;
+  white-space: pre-wrap;
+  word-break: normal;
+  color: rgb(156, 7, 156);
+  font-weight: bold;
+  margin: 0px;
+  padding: 0px;
+  text-indent: 0px;
+  i {
+    display:none;
+  }
+
+  &.broken {
+      text-decoration: line-through;
+  }
+}
+
+.external a.content-link.broken {
+  text-decoration: none;
+  color: inherit;
 }
 
 .external-link a.content-link.broken {

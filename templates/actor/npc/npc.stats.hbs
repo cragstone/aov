@@ -1,0 +1,25 @@
+<section class='npc tab stats {{tab.cssClass}}' data-group='primary' data-tab='stats'>
+
+    <div class="npc-base-stats-grid">
+      <div class="indent primBackCol bold">{{localize 'AOV.baseStats'}}</div>
+      <div class="centre primBackCol bold">{{localize 'AOV.roll'}}</div>
+      <div class="centre primBackCol bold">{{localize 'AOV.average'}}</div>
+      <div class="centre">
+          <a class="secIcon" data-tooltip="{{ localize 'AOV.TokenCreationRoll.ButtonRoll' }}" data-action="randomStats"> <i class="mediumIcon fas fa-dice"></i></a>
+      </div>
+      <div class="centre">      
+          <a class="secIcon" data-tooltip="{{ localize 'AOV.TokenCreationRoll.ButtonAverage' }}" data-action="averageStats"> <i class="mediumIcon fas fa-scale-balanced"></i> </a>
+      </div>      
+      {{#each system.abilities as |ability key|}}
+            <div class="ability-cell bold indent new-row" data-characteristic="{{key}}">{{ability.label}}</div>
+            {{#if ../isLocked}}
+              <div class="npc-stat-display centre">{{ability.formula}}</div>
+              <div class="npc-stat-display centre">{{ability.average}}</div>
+            {{else}}
+              <div class="npc-stat-input"><input class="npc-stat-input" name='system.abilities.{{key}}.formula' type='text' value='{{ability.formula}}' /></div>
+              <div class="npc-stat-input"><input class="npc-stat-input" name='system.abilities.{{key}}.average' type='text' value='{{ability.average}}' /></div>
+            {{/if}}
+          {{/each}}
+    </div>
+    <br>
+</section>
